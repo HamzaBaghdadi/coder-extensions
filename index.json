@@ -1,0 +1,16 @@
+{
+  "extensions": [
+    {
+      "publisher": "coder",
+      "name": "dusk",
+      "displayName": "Coder Dusk",
+      "description": "A warm, low-glare dark theme for long evenings: soft amber, sage and dusty blue on deep charcoal.",
+      "version": "1.0.0",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.dusk-1.0.0/coder.dusk-1.0.0.zip",
+      "sha256": "C0DF61FCB7BFA8DDF8EBE62D3D4A932F4B88884D9F47AB0BC2FF36FA50A3ACA0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/coder-dusk/icon.png",
+      "downloads": 0,
+      "verified": true
+    }
+  ]
+}

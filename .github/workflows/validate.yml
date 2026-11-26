@@ -1,0 +1,20 @@
+name: Validate index
+
+on:
+  pull_request:
+    paths: ["index.json", "scripts/**", ".github/workflows/**"]
+  push:
+    branches: [main]
+    paths: ["index.json", "scripts/**", ".github/workflows/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every entry and its package
+        shell: pwsh
+        run: ./scripts/validate.ps1
