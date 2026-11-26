@@ -54,3 +54,7 @@ Coder offers the new version.
 - One entry per extension. Your first entry claims the publisher name; only you update its entries.
 - Themes must be readable: text clearly visible against its background.
 - No trademarks or names you don't own.
+
+## License
+
+This repository (the index, scripts and Coder Dusk) is licensed under the [Apache License 2.0](LICENSE). Each listed extension keeps its own license.
