@@ -1,0 +1,39 @@
+# Claude Code for Coder
+
+Connects [Claude Code](https://claude.com/claude-code) to Coder, the way its VS Code extension does:
+
+- **Claude sees what you see**: the file you're in and the text you select, as you work.
+- **Edits arrive as diffs**: when Claude wants to change a file, Coder opens the change side by side
+  with **Accept** and **Reject**. Nothing is written until you accept.
+- **Claude reads your errors**: the diagnostics Coder's language servers report.
+- **Send code to the prompt**: select lines and press `Ctrl+Alt+K` to add them as `@file#L3-9`.
+
+## Use it
+
+1. Install the Claude Code CLI and sign in once: see https://claude.com/claude-code.
+2. Install this extension from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it
+   run: it includes a small program that connects Coder and Claude Code.
+3. Press `Ctrl+Escape` (**Claude Code: Open in Terminal**). Claude starts in Coder's terminal, already
+   connected. A `claude` started in any other terminal can connect too: type `/ide` and pick Coder.
+
+| Command | Key |
+|---|---|
+| Claude Code: Open in Terminal | `Ctrl+Escape` |
+| Claude Code: Add Selection to Prompt | `Ctrl+Alt+K` |
+
+## How it works
+
+The extension's program listens on a local WebSocket (127.0.0.1 only) and writes
+`~/.claude/ide/<port>.lock` with a random token, which is how Claude Code finds an editor; a
+connection without the token is refused. Claude then calls the editor's tools (open a file, show a
+diff, read the selection, open editors and diagnostics), which the program answers through Coder's
+extension API. The lock file is removed when Coder closes.
+
+Your Claude account, sign-in and usage are Claude Code's own; this extension never sees them.
+
+## Credits and license
+
+The editor-side protocol is documented in [claudecode.nvim](https://github.com/coder/claudecode.nvim)'s
+`PROTOCOL.md` (MIT); this extension is an independent C# implementation. Licensed under the Apache
+License 2.0, like this repository. Claude and Claude Code are Anthropic's; this extension is not made
+or endorsed by Anthropic.

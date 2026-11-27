@@ -1,0 +1,34 @@
+{
+  "publisher": "coder",
+  "name": "claude-code",
+  "displayName": "Claude Code for Coder",
+  "description": "Use Claude Code with Coder: it sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["AI"],
+  "keywords": ["claude", "claude code", "ai", "agent", "anthropic"],
+  "coder": {
+    "program": {
+      "win-x64": "bin/claude-code.exe",
+      "win-arm64": "bin/claude-code.exe",
+      "linux-x64": "bin/claude-code",
+      "linux-arm64": "bin/claude-code",
+      "osx-x64": "bin/claude-code",
+      "osx-arm64": "bin/claude-code"
+    }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "claude-code.open", "title": "Open in Terminal", "category": "Claude Code" },
+      { "command": "claude-code.addSelection", "title": "Add Selection to Prompt", "category": "Claude Code" }
+    ],
+    "keybindings": [
+      { "command": "claude-code.open", "key": "ctrl+escape", "mac": "cmd+escape" },
+      { "command": "claude-code.addSelection", "key": "ctrl+alt+k", "mac": "cmd+alt+k" }
+    ]
+  }
+}

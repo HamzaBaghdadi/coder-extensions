@@ -26,11 +26,19 @@ uses:
   Use VS Code's language ids (`csharp`, `typescriptreact`, `scss`...). A file declared without a
   `language` is read like a `.code-snippets` file: each snippet's `scope` lists its languages.
 
+- **A program** (`coder.program`): an executable Coder starts and talks to over stdio, through Coder's
+  Editor API (open files and the selection, diffs the user accepts, diagnostics, terminals), with
+  commands and keys from `contributes.commands` / `contributes.keybindings`. The protocol is in
+  Coder's [`tools/registry/EXTENSION-API.md`](https://github.com/HamzaBaghdadi/Coder/blob/main/tools/registry/EXTENSION-API.md);
+  [`packages/claude-code`](packages/claude-code) (with its source in [`programs/claude-code`](programs/claude-code))
+  is a complete example.
+
 Next: language servers and icon themes, declared in the same `package.json`.
 
-Coder never runs code from an extension. It downloads the package, checks it against the SHA-256 in
-the index, refuses anything over 64 MB or any file path that leaves the package, and unpacks it into
-its own extensions folder.
+Coder downloads a package, checks it against the SHA-256 in the index, refuses anything over 64 MB or
+any file path that leaves the package, and unpacks it into its own extensions folder. Themes and
+snippets are only read. A program runs only after the user allows it on that machine (asked again
+after each update), and only **verified** entries may include one.
 
 ## Publish an extension
 
@@ -63,13 +71,30 @@ its own extensions folder.
 **Updating**: publish a new release, then change `version`, `download` and `sha256` in your entry.
 Coder offers the new version.
 
+**An extension with a program** is built once per platform:
+`pwsh ./scripts/build-program.ps1 -Package packages/your-extension -Project programs/your-program/Your.csproj -Platforms win-x64,linux-x64,osx-arm64`
+publishes the program (one self-contained file, no .NET needed) and writes one zip per platform. Its
+entry has `"program": true` and, instead of `download`/`sha256`, a `platforms` map that the script prints:
+
+```json
+"program": true,
+"verified": true,
+"platforms": {
+  "win-x64": { "download": "https://.../your-name.your-extension-1.0.0-win-x64.zip", "sha256": "..." }
+}
+```
+
+Coder installs the package for its platform and doesn't list the extension where there is none.
+
 ## Rules
 
 - `publisher` and `name` use lowercase letters, digits and dashes; together they are unique.
 - One entry per extension. Your first entry claims the publisher name; only you update its entries.
 - Themes must be readable: text clearly visible against its background.
 - No trademarks or names you don't own.
+- A program must do only what its README says, with its source public. Entries with a program are
+  marked `verified` by the registry's maintainer after reviewing it; the check refuses unverified ones.
 
 ## License
 
-This repository (the index and scripts) is licensed under the [Apache License 2.0](LICENSE). Each listed extension keeps its own license.
+This repository (the index, scripts, C# Snippets' packaging and Claude Code for Coder) is licensed under the [Apache License 2.0](LICENSE). Each listed extension keeps its own license.
