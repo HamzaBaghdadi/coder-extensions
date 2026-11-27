@@ -10,6 +10,22 @@
       "sha256": "E28DD43BC52A5899EAA7262C21D7C1C4501E4FA5758B7F1684795167887F7CAC",
       "downloads": 0,
       "verified": true
+    },
+    {
+      "publisher": "coder",
+      "name": "claude-code",
+      "displayName": "Claude Code for Coder",
+      "description": "Use Claude Code with Coder: it sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
+      "version": "1.0.0",
+      "downloads": 0,
+      "verified": true,
+      "program": true,
+      "platforms": {
+        "win-x64": {
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.claude-code-1.0.0/coder.claude-code-1.0.0-win-x64.zip",
+          "sha256": "F92AAB0B480D778051EBD0C711EE9B10AB106EBDF0ACF8961318CFEFC9DA4CE7"
+        }
+      }
     }
   ]
 }
