@@ -1,3 +1,15 @@
 {
-  "extensions": []
+  "extensions": [
+    {
+      "publisher": "coder",
+      "name": "csharp-snippets",
+      "displayName": "C# Snippets",
+      "description": "The C# snippets VS Code users know: prop, ctor, cw, foreach, try, switch, class and 35 more, with tab stops and the file name filled in.",
+      "version": "1.0.0",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.csharp-snippets-1.0.0/coder.csharp-snippets-1.0.0.zip",
+      "sha256": "E28DD43BC52A5899EAA7262C21D7C1C4501E4FA5758B7F1684795167887F7CAC",
+      "downloads": 0,
+      "verified": true
+    }
+  ]
 }
