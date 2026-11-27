@@ -1,9 +1,13 @@
-# Packs a folder holding package.json (like packages/coder-dusk) into <publisher>.<name>-<version>.zip
+# Packs a folder holding package.json (like packages/your-theme) into <publisher>.<name>-<version>.zip
 # and prints the SHA-256 to put in index.json.
-#   pwsh ./scripts/pack.ps1 packages/coder-dusk
-param([Parameter(Mandatory)][string]$Folder, [string]$OutDir = ([IO.Path]::Combine($PSScriptRoot, '..', 'dist')))
+#   pwsh ./scripts/pack.ps1 packages/your-theme        (Windows PowerShell 5.1 works too)
+param([Parameter(Mandatory)][string]$Folder, [string]$OutDir)
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+# Windows PowerShell leaves $PSScriptRoot empty in parameter defaults, and .NET resolves relative paths
+# against its own current directory rather than PowerShell's: resolve both here.
+if (-not $OutDir) { $OutDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'dist' }
+$OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
 $source = (Resolve-Path $Folder).Path
 $pkg = Get-Content -Raw ([IO.Path]::Combine($source, 'package.json')) | ConvertFrom-Json
 New-Item -ItemType Directory -Force $OutDir | Out-Null

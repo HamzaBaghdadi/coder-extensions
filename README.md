@@ -10,8 +10,23 @@ verifies it before anyone reviews it.
 ## What an extension can contain
 
 Coder uses the same package layout as VS Code, so one package can work in both editors. Today Coder
-uses **color themes** (`contributes.themes`). Next: language servers, snippets and icon themes, declared
-in the same `package.json`.
+uses:
+
+- **Color themes** (`contributes.themes`).
+- **Snippets** (`contributes.snippets`): VS Code snippet files, offered in the suggestion list by
+  prefix, with tab stops, placeholders, choices and variables (`$TM_FILENAME_BASE`, `$CURRENT_YEAR`,
+  transforms such as `${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}`).
+
+  ```json
+  "contributes": {
+    "snippets": [{ "language": "csharp", "path": "./snippets/csharp.json" }]
+  }
+  ```
+
+  Use VS Code's language ids (`csharp`, `typescriptreact`, `scss`...). A file declared without a
+  `language` is read like a `.code-snippets` file: each snippet's `scope` lists its languages.
+
+Next: language servers and icon themes, declared in the same `package.json`.
 
 Coder never runs code from an extension. It downloads the package, checks it against the SHA-256 in
 the index, refuses anything over 64 MB or any file path that leaves the package, and unpacks it into
@@ -20,8 +35,8 @@ its own extensions folder.
 ## Publish an extension
 
 1. **Make the package**: a folder with `package.json` (`publisher`, `name`, `version`, `displayName`,
-   `description`, optional `icon`, and `contributes.themes`) and your theme files. See
-   [`packages/coder-dusk`](packages/coder-dusk) for a complete example.
+   `description`, optional `icon`, and `contributes.themes` and/or `contributes.snippets`) and the files
+   they point to. See [`packages/csharp-snippets`](packages/csharp-snippets) for a complete example.
 2. **Pack it**: `pwsh ./scripts/pack.ps1 path/to/your-folder`. It writes
    `<publisher>.<name>-<version>.zip` and prints its SHA-256. A `.vsix` built for VS Code works as is.
 3. **Host it**: attach the zip to a GitHub Release of your own repository (the address must be https
@@ -57,4 +72,4 @@ Coder offers the new version.
 
 ## License
 
-This repository (the index, scripts and Coder Dusk) is licensed under the [Apache License 2.0](LICENSE). Each listed extension keeps its own license.
+This repository (the index and scripts) is licensed under the [Apache License 2.0](LICENSE). Each listed extension keeps its own license.
