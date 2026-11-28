@@ -81,6 +81,7 @@ A package is a zip with `package.json` at its root, or in `extension/` (the layo
 | `contributes.snippets` | Snippet files: `[{ "language", "path" }]`. Each file must be in the package, be valid JSON (comments and trailing commas allowed), and hold at least one snippet with a `prefix` and a `body`. Leave out `language` to read the file like a `.code-snippets` file, where each snippet's `scope` lists its languages. |
 | `coder.program` | Map from platform to the program's path inside the package, such as `{ "win-x64": "bin/claude-code.exe" }`. `build-program.ps1` puts the program there. |
 | `coder.views` | Side-bar tabs a program opens: `[{ "id", "title", "location", "command" }]`. |
+| `coder.agents` | Coding agents for Coder Agent's picker (Coder 0.5.0+): `[{ "id", "name", "args"?, "program"? }]`. Each runs the extension's program with `args` (or its own `program`, a map by platform) and speaks the [Agent Client Protocol](https://agentclientprotocol.com). |
 | `contributes.commands` | Commands for a program: `[{ "command", "title", "category" }]`. |
 | `contributes.keybindings` | Keys for those commands: `[{ "command", "key", "mac" }]`. |
 

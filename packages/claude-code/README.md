@@ -21,6 +21,21 @@ Connects [Claude Code](https://claude.com/claude-code) to Coder, the way its VS 
 
 A `claude` started in any other terminal can connect too: type `/ide` and pick Coder.
 
+## Or chat with it in Coder Agent
+
+Claude Code also works inside Coder's own chat panel (Coder 0.5.0+): open **Coder Agent**, click the model
+button and pick **Claude Code · Agent**. You get the chat view instead of a terminal:
+
+- Claude's replies and reasoning stream in as messages, and each tool it uses shows as a card.
+- Before Claude edits a file or runs a command, a card asks you with **Allow**, **Always allow** (that tool,
+  for this chat) or **Reject**, and shows the file change as a diff you can open side by side.
+- Its to-do list shows as a checklist that updates as it works. **Stop** ends the current step; your next
+  message continues the same conversation.
+
+It uses the same Claude Code installation and sign-in as the tab. Under the hood, the extension's program speaks
+the open [Agent Client Protocol](https://agentclientprotocol.com) with Coder and runs `claude` in its headless
+mode for each message.
+
 Installing from the tab needs Coder 0.5.0 or later; older versions show the install command instead.
 
 | Command | Key |

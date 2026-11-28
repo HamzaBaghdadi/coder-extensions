@@ -11,8 +11,13 @@ namespace ClaudeCode;
 /// </summary>
 public static class Program
 {
-    public static async Task<int> Main()
+    public static async Task<int> Main(string[] args)
     {
+        if (args.Contains("--acp"))
+        {
+            return await Acp.AcpMain.RunAsync(); // Claude Code as an ACP agent (Coder Agent's picker)
+        }
+
         var coderPid = int.TryParse(Environment.GetEnvironmentVariable("CODER_PID"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var pid) ? pid : Environment.ProcessId;
         var stdio = new ContentLengthStream(Console.OpenStandardInput(), Console.OpenStandardOutput());
         var coder = new JsonRpcPeer(stdio.WriteAsync);

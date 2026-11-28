@@ -23,6 +23,9 @@
     },
     "views": [
       { "id": "claude-code.view", "title": "Claude Code", "location": "secondarySidebar", "command": "claude-code.open" }
+    ],
+    "agents": [
+      { "id": "claude-code.agent", "name": "Claude Code", "args": ["--acp"] }
     ]
   },
   "contributes": {

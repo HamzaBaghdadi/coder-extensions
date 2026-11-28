@@ -20,9 +20,13 @@ index.json                  The registry. Coder reads this file; every entry poi
 packages/                   The source of each package: package.json plus the files it lists.
   csharp-snippets/          A snippets extension (no program).
   claude-code/              An extension with a program (the program is added at build time).
-programs/                   Source of the programs that extensions ship.
-  claude-code/              ClaudeCode.csproj: the Claude Code program (C#, .NET 10).
+  error-lens/               Another one: inline diagnostics.
+programs/                   Source of the programs that extensions ship (C#, .NET 10).
+  shared/                   JsonRpc.cs: JSON-RPC with Coder, linked into every program.
+  claude-code/              ClaudeCode.csproj: the Claude Code program (Acp/: its ACP agent mode).
   claude-code.Tests/        Its tests (xUnit).
+  error-lens/               ErrorLens.csproj: the Error Lens program.
+  error-lens.Tests/         Its tests.
 scripts/
   pack.ps1                  Zips a package folder (themes, snippets).
   build-program.ps1         Builds a program for each platform and zips it with its package.
@@ -71,11 +75,15 @@ downloading the latest.
 
 **Other options.** `-OutDir <folder>` writes the zips somewhere other than `dist/`.
 
-## Running the program's tests
+## Running the programs' tests
 
 ```powershell
 dotnet test programs/claude-code.Tests
+dotnet test programs/error-lens.Tests
 ```
+
+Error Lens is built the same way as Claude Code:
+`pwsh ./scripts/build-program.ps1 -Package packages/error-lens -Project programs/error-lens/ErrorLens.csproj`.
 
 The tests run the program between a fake Coder (in memory) and a fake Claude Code (a real WebSocket
 client that finds the server through the lock file). They need nothing installed beyond the .NET SDK.
