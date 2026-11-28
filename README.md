@@ -7,6 +7,14 @@ view (`Ctrl+Shift+X`), next to the color themes from Open VSX.
 **Publishing is a pull request**: add your entry to `index.json`. A check downloads your package and
 verifies it before anyone reviews it.
 
+## Documentation
+
+| Guide | Read it to |
+|---|---|
+| [Building and testing](docs/building.md) | set up your machine, build packages and programs, run tests and the check |
+| [Releasing a new version](docs/releasing.md) | publish an update step by step, and fix CI failures |
+| [Reference](docs/index-reference.md) | look up every `index.json` and `package.json` field, and every rule the check enforces |
+
 ## What an extension can contain
 
 Coder uses the same package layout as VS Code, so one package can work in both editors. Today Coder
@@ -68,8 +76,9 @@ after each update), and only **verified** entries may include one.
    the download works, the checksum matches, `package.json` agrees with the entry, and every theme file
    is in the package. Run it yourself first: `pwsh ./scripts/validate.ps1`.
 
-**Updating**: publish a new release, then change `version`, `download` and `sha256` in your entry.
-Coder offers the new version.
+**Updating**: bump `version` in your `package.json`, rebuild the zip, attach it to a new release, then
+change `version`, `download` and `sha256` in your entry. Changing only the entry fails the check: the zip
+must contain the new version. Coder offers the new version. Full steps: [Releasing a new version](docs/releasing.md).
 
 **An extension with a program** is built once per platform:
 `pwsh ./scripts/build-program.ps1 -Package packages/your-extension -Project programs/your-program/Your.csproj -Platforms win-x64,linux-x64,osx-arm64`
