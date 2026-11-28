@@ -13,12 +13,13 @@ Connects [Claude Code](https://claude.com/claude-code) to Coder, the way its VS 
 1. Install the Claude Code CLI and sign in once: see https://claude.com/claude-code.
 2. Install this extension from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it
    run: it includes a small program that connects Coder and Claude Code.
-3. Press `Ctrl+Escape` (**Claude Code: Open in Terminal**). Claude starts in Coder's terminal, already
-   connected. A `claude` started in any other terminal can connect too: type `/ide` and pick Coder.
+3. Open the **Claude Code** tab in the secondary side bar (next to Coder Agent), or press `Ctrl+Escape`.
+   Claude starts there, already connected. Without the CLI, the tab shows how to install it. A `claude`
+   started in any other terminal can connect too: type `/ide` and pick Coder.
 
 | Command | Key |
 |---|---|
-| Claude Code: Open in Terminal | `Ctrl+Escape` |
+| Claude Code: Open (its side-bar tab) | `Ctrl+Escape` |
 | Claude Code: Add Selection to Prompt | `Ctrl+Alt+K` |
 
 ## How it works

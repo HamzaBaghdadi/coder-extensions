@@ -3,7 +3,7 @@
   "name": "claude-code",
   "displayName": "Claude Code for Coder",
   "description": "Use Claude Code with Coder: it sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -19,11 +19,14 @@
       "linux-arm64": "bin/claude-code",
       "osx-x64": "bin/claude-code",
       "osx-arm64": "bin/claude-code"
-    }
+    },
+    "views": [
+      { "id": "claude-code.view", "title": "Claude Code", "location": "secondarySidebar", "command": "claude-code.open" }
+    ]
   },
   "contributes": {
     "commands": [
-      { "command": "claude-code.open", "title": "Open in Terminal", "category": "Claude Code" },
+      { "command": "claude-code.open", "title": "Open", "category": "Claude Code" },
       { "command": "claude-code.addSelection", "title": "Add Selection to Prompt", "category": "Claude Code" }
     ],
     "keybindings": [

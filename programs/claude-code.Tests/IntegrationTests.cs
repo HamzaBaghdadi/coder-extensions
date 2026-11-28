@@ -177,18 +177,22 @@ public sealed class IntegrationTests : IAsyncLifetime
         _coder.Answer("window/showMessage", _ => new JsonObject());
         _coder.Answer("editor/selection", _ => CoderSelection(file, "x", 3, 0, 7, 0));
 
+        // Claude opens in its side-bar tab, connected to this server; without the CLI, the tab explains how to install it.
         await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.OpenCommand });
+        var terminal = _coder.Last("terminal/create")!;
+        Assert.Equal(("Claude Code", Integration.ViewId, _work), (terminal["name"]!.GetValue<string>(), terminal["view"]!.GetValue<string>(), terminal["cwd"]!.GetValue<string>()));
+        Assert.Equal(_integration.Port.ToString(), terminal["env"]!["CLAUDE_CODE_SSE_PORT"]!.GetValue<string>());
+        Assert.Equal("true", terminal["env"]!["ENABLE_IDE_INTEGRATION"]!.GetValue<string>());
         if (ClaudeCli.CommandLine() is not null)
         {
-            var terminal = _coder.Last("terminal/create")!;
-            Assert.Equal("Claude Code", terminal["name"]!.GetValue<string>());
-            Assert.Equal(_work, terminal["cwd"]!.GetValue<string>());
-            Assert.Equal(_integration.Port.ToString(), terminal["env"]!["CLAUDE_CODE_SSE_PORT"]!.GetValue<string>());
-            Assert.Equal("true", terminal["env"]!["ENABLE_IDE_INTEGRATION"]!.GetValue<string>());
+            Assert.NotNull(terminal["command"]);
+            Assert.Null(terminal["message"]);
         }
         else
         {
-            Assert.Contains("isn't installed", _coder.Last("window/showMessage")!["text"]!.GetValue<string>(), StringComparison.Ordinal);
+            Assert.Null(terminal["command"]);
+            Assert.Contains("isn't installed", terminal["message"]!.GetValue<string>(), StringComparison.Ordinal);
+            Assert.Contains("install", terminal["message"]!.GetValue<string>(), StringComparison.Ordinal);
         }
 
         // With no Claude connected, adding the selection explains why nothing happened.
