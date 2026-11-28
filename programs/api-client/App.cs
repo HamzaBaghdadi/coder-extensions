@@ -8,17 +8,23 @@ namespace ApiClient;
 /// Its interface is Coder panels (<c>panel/show</c>): the collections in the side bar, each request in its own tab.
 /// Every change updates the model, shows the affected panels again, and is saved shortly after.
 /// </summary>
-public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
+/// <param name="cookieFile">Where cookies are kept (the user's profile by default; tests use a temporary file).</param>
+public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null, string? cookieFile = null)
 {
     public const string CollectionsView = "apiClient.collections";
     public const string RequestPanel = "apiClient.request";
     public const string EnvironmentsPanel = "apiClient.environments";
+    public const string CookiesPanel = "apiClient.cookies";
     public const string ShowCommand = "apiClient.showCollections";
     public const string NewRequestCommand = "apiClient.newRequest";
 
     public static readonly string[] Methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 
-    private readonly HttpClient _http = new(handler ?? new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All }) { Timeout = Sender.Timeout };
+    // Cookies are the jar's job (UseCookies off): they're shown, edited and saved, and work with any handler.
+    private readonly HttpClient _http = new(handler ?? new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All, UseCookies = false }) { Timeout = Sender.Timeout };
+    private readonly CookieJar _cookies = LoadCookies(cookieFile ?? CookieJar.DefaultFile);
+    private readonly Dictionary<string, string> _newCookie = [];
+    private bool _cookiesOpen;
     private readonly Dictionary<string, RequestView> _open = [];
     private readonly Lock _gate = new();
     private Store _store = new(Store.PathFor(null));
@@ -40,6 +46,15 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
     }
 
     public Workspace Workspace => _workspace;
+
+    public CookieJar Cookies => _cookies;
+
+    private static CookieJar LoadCookies(string file)
+    {
+        var jar = new CookieJar(file);
+        jar.Load();
+        return jar;
+    }
 
     public string StoreFile => _store.File;
 
@@ -78,6 +93,11 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
         coder.OnNotification("panel/event", p => _ = OnEventAsync(p));
         coder.OnNotification("panel/closed", p =>
         {
+            if (p?["panel"]?.GetValue<string>() == CookiesPanel)
+            {
+                _cookiesOpen = false;
+            }
+
             if (p?["panel"]?.GetValue<string>() == RequestPanel && p["key"]?.GetValue<string>() is { } key)
             {
                 lock (_gate)
@@ -127,6 +147,9 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
                 case EnvironmentsPanel:
                     await OnEnvironmentsEventAsync(id, type, value);
                     break;
+                case CookiesPanel:
+                    await OnCookiesEventAsync(id, type, value);
+                    break;
             }
         }
         catch (Exception exception) when (exception is RpcException or InvalidOperationException or ArgumentException or IOException)
@@ -151,19 +174,19 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
                 renamed.Name = Text(value);
                 break;
             case ("deleteCollection", "click") when SelectedCollection is { } doomed:
-                _workspace.Collections.Remove(doomed);
-                foreach (var request in doomed.Requests)
-                {
-                    await coder.RequestAsync("panel/close", new JsonObject { ["panel"] = RequestPanel, ["key"] = request.Id });
-                }
-
-                _selectedCollection = _workspace.Collections.FirstOrDefault()?.Id;
-                break;
+                await DeleteCollectionAsync(doomed);
+                return;
             case ("environment", "change"):
                 _workspace.ActiveEnvironment = Text(value) is { Length: > 0 } active && active != "none" ? active : null;
                 break;
             case ("environments", "click"):
                 await ShowEnvironmentsAsync(reveal: true);
+                return;
+            case ("cookies", "click"):
+                await ShowCookiesAsync(reveal: true);
+                return;
+            case ("tree", "menu") when ItemOf(value) is { } target:
+                await OnTreeMenuAsync(target, Field(value, "action") ?? string.Empty);
                 return;
             case ("tree", "select" or "activate") when ItemOf(value) is { } item:
                 if (_workspace.FindRequest(item) is not null)
@@ -230,6 +253,29 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
             case ("form", _):
                 EditPairs(request.Form, type, value);
                 break;
+            case ("multipart", _):
+                EditPairs(request.Multipart, type, value);
+                break;
+            case ("chooseFiles", "click"):
+                foreach (var path in await PickFilesAsync("Choose files to upload", multiple: true))
+                {
+                    request.Multipart.Add(new Pair { Key = Path.GetFileNameWithoutExtension(path), Value = path, Type = "file" });
+                }
+
+                break;
+            case ("chooseBodyFile", "click"):
+                if ((await PickFilesAsync("Choose the file to send", multiple: false)).FirstOrDefault() is { } chosen)
+                {
+                    request.BodyFile = chosen;
+                }
+
+                break;
+            case ("bodyFile", "change"):
+                request.BodyFile = Text(value);
+                break;
+            case ("manageCookies", "click"):
+                await ShowCookiesAsync(reveal: true);
+                return;
             case ("bodyType", "change"):
                 request.BodyType = Text(value);
                 break;
@@ -256,10 +302,7 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
                 await ShowRequestAsync(copy.Id, reveal: true);
                 return;
             case ("delete", "click"):
-                _workspace.CollectionOf(key)?.Requests.Remove(request);
-                ScheduleSave();
-                await coder.RequestAsync("panel/close", new JsonObject { ["panel"] = RequestPanel, ["key"] = key });
-                await ShowCollectionsAsync(reveal: false);
+                await DeleteRequestAsync(request);
                 return;
             default:
                 return;
@@ -313,6 +356,180 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
         await ShowCollectionsAsync(reveal: false);
     }
 
+    /// <summary>A right-click menu entry on a request or a collection in the tree.</summary>
+    private async Task OnTreeMenuAsync(string target, string action)
+    {
+        if (_workspace.FindRequest(target) is { } request)
+        {
+            switch (action)
+            {
+                case "open":
+                    await ShowRequestAsync(request.Id, reveal: true);
+                    return;
+                case "send":
+                    await ShowRequestAsync(request.Id, reveal: true);
+                    await SendAsync(request);
+                    return;
+                case "duplicate":
+                    var copy = Copy(request);
+                    var into = _workspace.CollectionOf(request.Id)!;
+                    into.Requests.Insert(into.Requests.IndexOf(request) + 1, copy);
+                    break;
+                case "delete":
+                    await DeleteRequestAsync(request);
+                    return;
+                case var move when move.StartsWith("move:", StringComparison.Ordinal)
+                                   && _workspace.Collections.FirstOrDefault(c => c.Id == move[5..]) is { } destination:
+                    _workspace.CollectionOf(request.Id)?.Requests.Remove(request);
+                    destination.Requests.Add(request);
+                    _selectedCollection = destination.Id;
+                    break;
+                default:
+                    return;
+            }
+        }
+        else if (_workspace.Collections.FirstOrDefault(c => c.Id == target) is { } collection)
+        {
+            switch (action)
+            {
+                case "newRequest":
+                    _selectedCollection = collection.Id;
+                    await NewRequestAsync();
+                    return;
+                case "rename":
+                    _selectedCollection = collection.Id; // its name box shows above the tree
+                    break;
+                case "delete":
+                    await DeleteCollectionAsync(collection);
+                    return;
+                default:
+                    return;
+            }
+        }
+        else
+        {
+            return;
+        }
+
+        ScheduleSave();
+        await ShowCollectionsAsync(reveal: false);
+    }
+
+    /// <summary>Asks first (Coder's own dialog); true when the user confirmed.</summary>
+    private async Task<bool> ConfirmAsync(string message, string detail, string action)
+    {
+        try
+        {
+            var answer = await coder.RequestAsync("window/showMessageRequest", new JsonObject
+            {
+                ["message"] = message,
+                ["detail"] = detail,
+                ["actions"] = new JsonArray(new JsonObject { ["title"] = action }, new JsonObject { ["title"] = "Cancel" }),
+            });
+            return answer?["title"]?.GetValue<string>() == action;
+        }
+        catch (RpcException)
+        {
+            return true; // a Coder that can't ask: the click was the confirmation
+        }
+    }
+
+    private async Task DeleteRequestAsync(Request request)
+    {
+        if (!await ConfirmAsync($"Delete \"{request.Name}\"?", "The request is removed from its collection.", "Delete"))
+        {
+            return;
+        }
+
+        _workspace.CollectionOf(request.Id)?.Requests.Remove(request);
+        ScheduleSave();
+        await coder.RequestAsync("panel/close", new JsonObject { ["panel"] = RequestPanel, ["key"] = request.Id });
+        await ShowCollectionsAsync(reveal: false);
+    }
+
+    private async Task DeleteCollectionAsync(Collection collection)
+    {
+        var count = collection.Requests.Count;
+        if (!await ConfirmAsync($"Delete \"{collection.Name}\"?", count == 0 ? "The collection is empty." : $"Its {count} request{(count == 1 ? string.Empty : "s")} are deleted with it.", "Delete"))
+        {
+            return;
+        }
+
+        _workspace.Collections.Remove(collection);
+        foreach (var request in collection.Requests)
+        {
+            await coder.RequestAsync("panel/close", new JsonObject { ["panel"] = RequestPanel, ["key"] = request.Id });
+        }
+
+        _selectedCollection = _workspace.Collections.FirstOrDefault()?.Id;
+        ScheduleSave();
+        await ShowCollectionsAsync(reveal: false);
+    }
+
+    private async Task OnCookiesEventAsync(string id, string type, JsonNode? value)
+    {
+        switch (id, type)
+        {
+            case ("cookies", "change") when Field(value, "column") == "value" && Field(value, "row") is { } key:
+                _cookies.SetValue(key, Field(value, "value") ?? string.Empty);
+                break;
+            case ("cookies", "remove") when Field(value, "row") is { } key:
+                _cookies.Remove(key);
+                break;
+            case ("clearCookies", "click"):
+                if (!await ConfirmAsync("Clear all cookies?", "Every site's cookies are deleted; sign-ins kept in cookies end.", "Clear All"))
+                {
+                    return;
+                }
+
+                _cookies.Clear();
+                break;
+            case ("newDomain" or "newName" or "newValue", "change"):
+                _newCookie[id] = Text(value);
+                return; // nothing to show yet
+            case ("addCookie", "click"):
+                var domain = _newCookie.GetValueOrDefault("newDomain", string.Empty).Trim();
+                var name = _newCookie.GetValueOrDefault("newName", string.Empty).Trim();
+                if (domain.Length == 0 || name.Length == 0)
+                {
+                    await coder.RequestAsync("window/showMessage", new JsonObject { ["text"] = "API Client: a cookie needs a domain and a name." });
+                    return;
+                }
+
+                try
+                {
+                    _cookies.Add(domain, name, _newCookie.GetValueOrDefault("newValue", string.Empty));
+                }
+                catch (System.Net.CookieException exception)
+                {
+                    await coder.RequestAsync("window/showMessage", new JsonObject { ["text"] = $"API Client: {exception.Message}" });
+                    return;
+                }
+
+                _newCookie.Clear();
+                break;
+            default:
+                return;
+        }
+
+        _cookies.Save();
+        await ShowCookiesAsync(reveal: false);
+    }
+
+    /// <summary>Coder's file dialog; empty when cancelled or when this Coder can't show one.</summary>
+    private async Task<IReadOnlyList<string>> PickFilesAsync(string title, bool multiple)
+    {
+        try
+        {
+            var answer = await coder.RequestAsync("window/showOpenDialog", new JsonObject { ["title"] = title, ["multiple"] = multiple });
+            return [.. (answer?["paths"] as JsonArray ?? []).Select(p => p?.GetValue<string>()).OfType<string>()];
+        }
+        catch (RpcException)
+        {
+            return [];
+        }
+    }
+
     /// <summary>A table edit: a cell changed, a row added (typing in the empty row), or removed.</summary>
     public static void EditPairs(List<Pair> pairs, string type, JsonNode? value)
     {
@@ -329,6 +546,9 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
                         break;
                     case "value":
                         pair.Value = Text(value["value"]);
+                        break;
+                    case "type":
+                        pair.Type = Text(value["value"]) == "file" ? "file" : "text";
                         break;
                 }
 
@@ -380,7 +600,16 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
         view.Sending = sending;
         view.Response = null;
         await ShowRequestAsync(request.Id, reveal: false);
-        var response = await Sender.SendAsync(_http, request, _workspace.Active, sending.Token);
+        var response = await Sender.SendAsync(_http, request, _workspace.Active, _cookies, sending.Token);
+        if (response.Cookies.Count > 0)
+        {
+            _cookies.Save();
+            if (_cookiesOpen)
+            {
+                await ShowCookiesAsync(reveal: false);
+            }
+        }
+
         if (ReferenceEquals(view.Sending, sending))
         {
             view.Sending = null;
@@ -422,6 +651,8 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
     private Collection? SelectedCollection => _workspace.Collections.FirstOrDefault(c => c.Id == _selectedCollection);
 
     private Environment? SelectedEnvironment => _workspace.Environments.FirstOrDefault(e => e.Id == _selectedEnvironment);
+
+    private static string? Field(JsonNode? node, string name) => node is JsonObject o && o[name] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
     private static string? ItemOf(JsonNode? value) => value is JsonObject o ? o["item"]?.GetValue<string>() : null;
 
@@ -469,6 +700,12 @@ public sealed class App(JsonRpcPeer coder, HttpMessageHandler? handler = null)
             ["reveal"] = reveal,
             ["content"] = Ui.Request(request, view.Section, view.ResponseSection, view.Sending is not null, view.Response, _workspace.Active),
         });
+    }
+
+    public Task ShowCookiesAsync(bool reveal)
+    {
+        _cookiesOpen = true;
+        return coder.RequestAsync("panel/show", new JsonObject { ["panel"] = CookiesPanel, ["title"] = "Cookies", ["reveal"] = reveal, ["content"] = Ui.Cookies(_cookies.All) });
     }
 
     public Task ShowEnvironmentsAsync(bool reveal) =>

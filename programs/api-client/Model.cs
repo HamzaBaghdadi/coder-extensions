@@ -15,6 +15,9 @@ public sealed class Pair
 
     public string Value { get; set; } = string.Empty;
 
+    /// <summary>In a multipart form: <c>text</c>, or <c>file</c> (the value is the file's path).</summary>
+    public string Type { get; set; } = "text";
+
     public static string NewId() => Guid.NewGuid().ToString("N")[..10];
 }
 
@@ -44,12 +47,19 @@ public sealed class Request
 
     public List<Pair> Headers { get; set; } = [];
 
-    /// <summary><c>none</c>, <c>json</c>, <c>text</c> or <c>form</c> (url-encoded, from <see cref="Form"/>).</summary>
+    /// <summary>
+    /// <c>none</c>, <c>json</c>, <c>text</c>, <c>form</c> (url-encoded, from <see cref="Form"/>), <c>multipart</c>
+    /// (form data with files, from <see cref="Multipart"/>) or <c>file</c> (one file as the body, <see cref="BodyFile"/>).
+    /// </summary>
     public string BodyType { get; set; } = "none";
 
     public string Body { get; set; } = string.Empty;
 
     public List<Pair> Form { get; set; } = [];
+
+    public List<Pair> Multipart { get; set; } = [];
+
+    public string BodyFile { get; set; } = string.Empty;
 
     public Auth Auth { get; set; } = new();
 }
@@ -162,7 +172,148 @@ public sealed class Store(string file)
 /// <summary>Source-generated JSON (the program is trimmed).</summary>
 [System.Text.Json.Serialization.JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = System.Text.Json.Serialization.JsonKnownNamingPolicy.CamelCase)]
 [System.Text.Json.Serialization.JsonSerializable(typeof(Workspace))]
+[System.Text.Json.Serialization.JsonSerializable(typeof(List<SavedCookie>))]
 public sealed partial class ApiClientJson : System.Text.Json.Serialization.JsonSerializerContext;
+
+/// <summary>A cookie as saved to disk.</summary>
+public sealed class SavedCookie
+{
+    public string Domain { get; set; } = string.Empty;
+
+    public string Path { get; set; } = "/";
+
+    public string Name { get; set; } = string.Empty;
+
+    public string Value { get; set; } = string.Empty;
+
+    public DateTime? Expires { get; set; }
+
+    public bool Secure { get; set; }
+
+    public bool HttpOnly { get; set; }
+}
+
+/// <summary>
+/// Cookies, like a browser's: responses set them (<c>Set-Cookie</c>), requests to the same site send them back
+/// (<c>Cookie</c>). Kept in the user's profile — not in the open folder, as cookies are often sign-ins.
+/// </summary>
+public sealed class CookieJar(string file)
+{
+    private System.Net.CookieContainer _cookies = new();
+
+    public string File { get; } = file;
+
+    public static string DefaultFile => Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), ".coder", "api-client", "cookies.json");
+
+    /// <summary>The live cookies (expired ones dropped), by domain then name.</summary>
+    public IReadOnlyList<System.Net.Cookie> All =>
+        [.. _cookies.GetAllCookies().Where(c => !c.Expired).OrderBy(c => c.Domain, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Name, StringComparer.Ordinal)];
+
+    /// <summary>The <c>Cookie</c> header for a request, or null when the site has none.</summary>
+    public string? HeaderFor(Uri uri) => _cookies.GetCookieHeader(uri) is { Length: > 0 } header ? header : null;
+
+    /// <summary>Takes a response's <c>Set-Cookie</c> headers; returns the cookies they set (bad ones are skipped).</summary>
+    public List<System.Net.Cookie> Take(Uri uri, IEnumerable<string> setCookies)
+    {
+        var set = new List<System.Net.Cookie>();
+        foreach (var header in setCookies)
+        {
+            try
+            {
+                var one = new System.Net.CookieContainer();
+                one.SetCookies(uri, header);
+                set.AddRange(one.GetAllCookies());
+                _cookies.SetCookies(uri, header);
+            }
+            catch (System.Net.CookieException exception)
+            {
+                Console.Error.WriteLine($"Ignored a cookie from {uri.Host}: {exception.Message}");
+            }
+        }
+
+        return set;
+    }
+
+    public void Add(string domain, string name, string value, string path = "/")
+    {
+        _cookies.Add(new System.Net.Cookie(name, value, path.Length > 0 ? path : "/", domain.TrimStart('.')));
+    }
+
+    public void SetValue(string key, string value)
+    {
+        if (All.FirstOrDefault(c => KeyOf(c) == key) is { } cookie)
+        {
+            cookie.Value = value; // the container holds this same object
+        }
+    }
+
+    public void Remove(string key)
+    {
+        foreach (var cookie in All.Where(c => KeyOf(c) == key))
+        {
+            cookie.Expired = true;
+        }
+    }
+
+    public void Clear() => _cookies = new System.Net.CookieContainer();
+
+    /// <summary>A stable id for a cookie (its domain, path and name).</summary>
+    public static string KeyOf(System.Net.Cookie cookie) => $"{cookie.Domain}|{cookie.Path}|{cookie.Name}";
+
+    public void Load()
+    {
+        try
+        {
+            if (!System.IO.File.Exists(File))
+            {
+                return;
+            }
+
+            foreach (var saved in JsonSerializer.Deserialize(System.IO.File.ReadAllText(File), ApiClientJson.Default.ListSavedCookie) ?? [])
+            {
+                if (saved.Expires is { } expires && expires < DateTime.UtcNow)
+                {
+                    continue;
+                }
+
+                var cookie = new System.Net.Cookie(saved.Name, saved.Value, saved.Path, saved.Domain) { Secure = saved.Secure, HttpOnly = saved.HttpOnly };
+                if (saved.Expires is { } when)
+                {
+                    cookie.Expires = when;
+                }
+
+                _cookies.Add(cookie);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException or System.Net.CookieException)
+        {
+            Console.Error.WriteLine($"Couldn't read {File}: {exception.Message}");
+        }
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(File)!);
+            var saved = All.Select(c => new SavedCookie
+            {
+                Domain = c.Domain,
+                Path = c.Path,
+                Name = c.Name,
+                Value = c.Value,
+                Expires = c.Expires == DateTime.MinValue ? null : c.Expires.ToUniversalTime(),
+                Secure = c.Secure,
+                HttpOnly = c.HttpOnly,
+            }).ToList();
+            System.IO.File.WriteAllText(File, JsonSerializer.Serialize(saved, ApiClientJson.Default.ListSavedCookie));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Couldn't save {File}: {exception.Message}");
+        }
+    }
+}
 
 /// <summary><c>{{name}}</c> variables, and keeping a request's query parameters and its URL in step.</summary>
 public static partial class Variables
@@ -229,6 +380,9 @@ public sealed record Response(int Status, string Reason, long Milliseconds, long
 {
     public string? Error { get; init; }
 
+    /// <summary>The cookies this response set.</summary>
+    public IReadOnlyList<System.Net.Cookie> Cookies { get; init; } = [];
+
     public static Response Failed(string error, long milliseconds) => new(0, string.Empty, milliseconds, 0, [], string.Empty, "plaintext") { Error = error };
 }
 
@@ -237,7 +391,40 @@ public static class Sender
 {
     public static readonly TimeSpan Timeout = TimeSpan.FromMinutes(2);
 
-    public static HttpRequestMessage Build(Request request, Environment? environment)
+    /// <summary>A file's media type from its extension (what a browser would send).</summary>
+    public static string MediaTypeOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".png" => "image/png",
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".gif" => "image/gif",
+        ".webp" => "image/webp",
+        ".svg" => "image/svg+xml",
+        ".pdf" => "application/pdf",
+        ".json" => "application/json",
+        ".xml" => "application/xml",
+        ".csv" => "text/csv",
+        ".txt" or ".log" or ".md" => "text/plain",
+        ".html" or ".htm" => "text/html",
+        ".zip" => "application/zip",
+        ".mp4" => "video/mp4",
+        ".mp3" => "audio/mpeg",
+        _ => "application/octet-stream",
+    };
+
+    /// <summary>A file for an upload; a clear error when it isn't there.</summary>
+    private static StreamContent FileContent(string path)
+    {
+        if (path.Length == 0 || !File.Exists(path))
+        {
+            throw new ArgumentException(path.Length == 0 ? "Choose a file to upload." : $"{path} doesn't exist.");
+        }
+
+        var content = new StreamContent(File.OpenRead(path)); // disposed with the request
+        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(MediaTypeOf(path));
+        return content;
+    }
+
+    public static HttpRequestMessage Build(Request request, Environment? environment, CookieJar? cookies = null)
     {
         string R(string text) => Variables.Resolve(text, environment);
         var url = R(request.Url).Trim();
@@ -257,6 +444,8 @@ public static class Sender
             "json" => new StringContent(R(request.Body), System.Text.Encoding.UTF8, "application/json"),
             "text" => new StringContent(R(request.Body), System.Text.Encoding.UTF8, "text/plain"),
             "form" => new FormUrlEncodedContent(request.Form.Where(p => p.On && p.Key.Length > 0).Select(p => new KeyValuePair<string, string>(R(p.Key), R(p.Value)))),
+            "multipart" => Multipart(request.Multipart, R),
+            "file" => FileContent(R(request.BodyFile)),
             _ => null,
         };
         if (content is not null && request.Method is not ("GET" or "HEAD"))
@@ -275,6 +464,12 @@ public static class Sender
                 break;
         }
 
+        // The site's cookies, unless the request sets its own Cookie header.
+        if (cookies?.HeaderFor(uri) is { } cookie && !request.Headers.Any(h => h.On && h.Key.Equals("Cookie", StringComparison.OrdinalIgnoreCase)))
+        {
+            message.Headers.TryAddWithoutValidation("Cookie", cookie);
+        }
+
         foreach (var header in request.Headers.Where(h => h.On && h.Key.Length > 0))
         {
             var key = R(header.Key);
@@ -289,20 +484,45 @@ public static class Sender
         return message;
     }
 
-    public static async Task<Response> SendAsync(HttpClient http, Request request, Environment? environment, CancellationToken cancellationToken)
+    /// <summary>Form data: text fields, and files (with their names and types).</summary>
+    private static MultipartFormDataContent Multipart(IEnumerable<Pair> fields, Func<string, string> resolve)
+    {
+        var form = new MultipartFormDataContent();
+        foreach (var field in fields.Where(f => f.On && f.Key.Length > 0))
+        {
+            if (field.Type == "file")
+            {
+                var path = resolve(field.Value);
+                form.Add(FileContent(path), resolve(field.Key), Path.GetFileName(path));
+            }
+            else
+            {
+                form.Add(new StringContent(resolve(field.Value)), resolve(field.Key));
+            }
+        }
+
+        return form;
+    }
+
+    public static async Task<Response> SendAsync(HttpClient http, Request request, Environment? environment, CancellationToken cancellationToken) =>
+        await SendAsync(http, request, environment, null, cancellationToken);
+
+    public static async Task<Response> SendAsync(HttpClient http, Request request, Environment? environment, CookieJar? cookies, CancellationToken cancellationToken)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            using var message = Build(request, environment);
+            using var message = Build(request, environment, cookies);
             using var response = await http.SendAsync(message, HttpCompletionOption.ResponseContentRead, cancellationToken);
+            var setCookies = response.Headers.TryGetValues("Set-Cookie", out var values) ? values.ToList() : [];
+            var taken = cookies is not null && setCookies.Count > 0 ? cookies.Take(response.RequestMessage?.RequestUri ?? message.RequestUri!, setCookies) : [];
             var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
             clock.Stop();
             var headers = response.Headers.Concat(response.Content.Headers).SelectMany(h => h.Value.Select(v => (h.Key, v))).ToList();
             var mediaType = response.Content.Headers.ContentType?.MediaType ?? string.Empty;
             var text = DecodeBody(bytes, response.Content.Headers.ContentType?.CharSet);
             var (body, language) = Pretty(text, mediaType);
-            return new Response((int)response.StatusCode, response.ReasonPhrase ?? string.Empty, clock.ElapsedMilliseconds, bytes.LongLength, headers, body, language);
+            return new Response((int)response.StatusCode, response.ReasonPhrase ?? string.Empty, clock.ElapsedMilliseconds, bytes.LongLength, headers, body, language) { Cookies = taken };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -312,7 +532,7 @@ public static class Sender
         {
             return Response.Failed($"No answer within {Timeout.TotalSeconds:N0} seconds.", clock.ElapsedMilliseconds);
         }
-        catch (Exception exception) when (exception is HttpRequestException or ArgumentException or InvalidOperationException or FormatException or NotSupportedException)
+        catch (Exception exception) when (exception is HttpRequestException or ArgumentException or InvalidOperationException or FormatException or NotSupportedException or IOException or UnauthorizedAccessException)
         {
             return Response.Failed(exception.InnerException is { } inner ? $"{exception.Message} {inner.Message}" : exception.Message, clock.ElapsedMilliseconds);
         }

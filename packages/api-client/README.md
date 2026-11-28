@@ -3,9 +3,16 @@
 Build, send and save HTTP requests without leaving Coder.
 
 - **Collections** in the side bar: your requests, grouped, each with its method. Click one to open it in a tab.
+  **Right-click** a request to open, send, duplicate, move it to another collection or delete it; right-click a
+  collection to add a request to it, rename or delete it.
 - **A request tab** for each request: method, URL and **Send**, with tabs for **Params** (kept in step with the
-  URL), **Headers**, **Body** (JSON, text or form) and **Auth** (Bearer token or Basic).
-- **The response** below it: status, time and size, the body (JSON indented and highlighted) and the headers.
+  URL), **Headers**, **Body** and **Auth** (Bearer token or Basic).
+- **Bodies:** JSON, text, url-encoded form, **form data with file uploads** (each field Text or File; **Add Files…**
+  picks them), or **a file as the whole body** (sent with its type, from its extension).
+- **The response** below it: status, time and size, the body (JSON indented and highlighted), the headers and the
+  cookies it set.
+- **Cookies**, like a browser: responses set them, and later requests to the same site send them back. The
+  **Cookies** panel lists them by domain; edit a value, remove one, add one or clear them all.
 - **Environments**: variables such as `{{baseUrl}}` or `{{token}}`, used in URLs, headers, bodies and auth. Switch
   environments from the side bar to send the same requests to local, staging or production.
 
@@ -33,6 +40,9 @@ folder open, they're saved in your profile (`~/.coder/api-client/collections.jso
 
 Environment values are saved in the same file, so keep real secrets out of it (use a `{{token}}` you fill in
 locally, or an environment that isn't committed).
+
+Cookies are kept apart, in your profile (`~/.coder/api-client/cookies.json`), never in the project: they're often
+sign-ins.
 
 ## How it works
 

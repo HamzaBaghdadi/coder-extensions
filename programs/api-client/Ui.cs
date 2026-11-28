@@ -31,21 +31,44 @@ public static class Ui
             var requests = new JsonArray();
             foreach (var request in collection.Requests)
             {
+                // Right-click: open, send, duplicate, move to another collection, delete.
+                var menu = new JsonArray(MenuEntry("open", "Open"), MenuEntry("send", "Send"), MenuEntry("duplicate", "Duplicate"));
+                var others = workspace.Collections.Where(c => c.Id != collection.Id).ToList();
+                if (others.Count > 0)
+                {
+                    menu.Add(MenuEntry("-", "-"));
+                    foreach (var other in others)
+                    {
+                        menu.Add(MenuEntry($"move:{other.Id}", $"Move to {other.Name}"));
+                    }
+                }
+
+                menu.Add(MenuEntry("-", "-"));
+                menu.Add(MenuEntry("delete", "Delete", danger: true));
                 requests.Add((JsonNode)new JsonObject
                 {
                     ["id"] = request.Id,
                     ["label"] = request.Name,
                     ["badge"] = new JsonObject { ["text"] = request.Method, ["color"] = MethodColor(request.Method) },
+                    ["menu"] = menu,
                 });
             }
 
-            tree.Add((JsonNode)new JsonObject { ["id"] = collection.Id, ["label"] = collection.Name, ["detail"] = $"{collection.Requests.Count}", ["expanded"] = true, ["children"] = requests });
+            tree.Add((JsonNode)new JsonObject
+            {
+                ["id"] = collection.Id,
+                ["label"] = collection.Name,
+                ["detail"] = $"{collection.Requests.Count}",
+                ["expanded"] = true,
+                ["children"] = requests,
+                ["menu"] = new JsonArray(MenuEntry("newRequest", "New Request"), MenuEntry("rename", "Rename"), MenuEntry("-", "-"), MenuEntry("delete", "Delete Collection", danger: true)),
+            });
         }
 
         var children = new JsonArray
         {
             Row(Button("newRequest", "New Request", "primary"), Button("newCollection", "New Collection", "secondary")),
-            Row(Select("environment", workspace.ActiveEnvironment ?? "none", environments, grow: true), Button("environments", "Edit", "ghost")),
+            Row(Select("environment", workspace.ActiveEnvironment ?? "none", environments, grow: true), Button("environments", "Edit", "ghost"), Button("cookies", "Cookies", "ghost")),
             Divider(),
         };
         if (workspace.Collections.FirstOrDefault(c => c.Id == selectedCollection) is { } selected)
@@ -115,14 +138,35 @@ public static class Ui
 
     private static JsonNode Body(Request request)
     {
-        var kinds = new JsonArray(Option("none", "None"), Option("json", "JSON"), Option("text", "Text"), Option("form", "Form (url-encoded)"));
+        var kinds = new JsonArray(
+            Option("none", "None"), Option("json", "JSON"), Option("text", "Text"), Option("form", "Form (url-encoded)"),
+            Option("multipart", "Form data (files)"), Option("file", "File (binary)"));
         var editor = request.BodyType switch
         {
             "json" or "text" => Grow(new JsonObject { ["type"] = "code", ["id"] = "body", ["value"] = request.Body, ["language"] = request.BodyType == "json" ? "json" : "plaintext", ["minHeight"] = 120 }),
             "form" => PairTable("form", request.Form, "Field"),
+            "multipart" => Column(
+                PairTable("multipart", request.Multipart, "Field", withType: true),
+                Row(Button("chooseFiles", "Add Files…", "secondary"), Text("A File row's value is the file's path.", "muted"))),
+            "file" => Column(
+                Row(Input("bodyFile", request.BodyFile, "Path of the file to send", grow: true, monospace: true), Button("chooseBodyFile", "Choose File…", "secondary")),
+                Text(FileInfoOf(request.BodyFile), "muted")),
             _ => Text(request.Method is "GET" or "HEAD" ? "GET and HEAD requests have no body." : "This request has no body.", "muted"),
         };
         return new JsonObject { ["type"] = "column", ["gap"] = 8, ["children"] = new JsonArray(Row(Select("bodyType", request.BodyType, kinds)), editor) };
+    }
+
+    /// <summary>What's known about a file to upload: its size and type, or that it's missing.</summary>
+    private static string FileInfoOf(string path)
+    {
+        if (path.Length == 0)
+        {
+            return "Choose a file: it's sent as the whole body, with its type as Content-Type (a header overrides it).";
+        }
+
+        return File.Exists(path)
+            ? $"{App.Size(new FileInfo(path).Length)} · {Sender.MediaTypeOf(path)}"
+            : "This file doesn't exist.";
     }
 
     private static JsonNode AuthSection(Auth auth)
@@ -205,6 +249,7 @@ public static class Ui
                         }),
                     },
                 },
+                Tab("cookies", "Cookies", response.Cookies.Count, CookieRows(response.Cookies)),
             },
         };
 
@@ -254,14 +299,36 @@ public static class Ui
 
     // Building blocks ----------------------------------------------------------------------------------
 
-    private static JsonNode PairTable(string id, List<Pair> pairs, string noun)
+    private static JsonNode PairTable(string id, List<Pair> pairs, string noun, bool withType = false)
     {
         var rows = new JsonArray();
         foreach (var pair in pairs)
         {
-            rows.Add((JsonNode)new JsonObject { ["id"] = pair.Id, ["cells"] = new JsonObject { ["on"] = pair.On, ["key"] = pair.Key, ["value"] = pair.Value } });
+            var cells = new JsonObject { ["on"] = pair.On, ["key"] = pair.Key, ["value"] = pair.Value };
+            if (withType)
+            {
+                cells["type"] = pair.Type;
+            }
+
+            rows.Add((JsonNode)new JsonObject { ["id"] = pair.Id, ["cells"] = cells });
         }
 
+        var columns = new JsonArray(
+            new JsonObject { ["id"] = "on", ["kind"] = "checkbox", ["width"] = 32, ["label"] = string.Empty },
+            new JsonObject { ["id"] = "key", ["label"] = noun });
+        if (withType)
+        {
+            columns.Add((JsonNode)new JsonObject
+            {
+                ["id"] = "type",
+                ["label"] = "Type",
+                ["kind"] = "select",
+                ["width"] = 90,
+                ["options"] = new JsonArray(Option("text", "Text"), Option("file", "File")),
+            });
+        }
+
+        columns.Add((JsonNode)new JsonObject { ["id"] = "value", ["label"] = withType ? "Value / file path" : "Value" });
         return new JsonObject
         {
             ["type"] = "column",
@@ -272,12 +339,92 @@ public static class Ui
                 ["id"] = id,
                 ["canAdd"] = true,
                 ["canRemove"] = true,
-                ["columns"] = new JsonArray(
-                    new JsonObject { ["id"] = "on", ["kind"] = "checkbox", ["width"] = 32, ["label"] = string.Empty },
-                    new JsonObject { ["id"] = "key", ["label"] = noun },
-                    new JsonObject { ["id"] = "value", ["label"] = "Value" }),
+                ["columns"] = columns,
                 ["rows"] = rows,
             }),
+        };
+    }
+
+    // Cookies ---------------------------------------------------------------------------------------
+
+    public static JsonObject Cookies(IReadOnlyList<System.Net.Cookie> cookies)
+    {
+        var rows = new JsonArray();
+        foreach (var cookie in cookies)
+        {
+            rows.Add((JsonNode)new JsonObject
+            {
+                ["id"] = CookieJar.KeyOf(cookie),
+                ["cells"] = new JsonObject
+                {
+                    ["domain"] = cookie.Domain,
+                    ["name"] = cookie.Name,
+                    ["value"] = cookie.Value,
+                    ["path"] = cookie.Path,
+                    ["expires"] = cookie.Expires == DateTime.MinValue ? "Session" : cookie.Expires.ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+                },
+            });
+        }
+
+        var table = new JsonObject
+        {
+            ["type"] = "table",
+            ["id"] = "cookies",
+            ["canRemove"] = true,
+            ["columns"] = new JsonArray(
+                new JsonObject { ["id"] = "domain", ["label"] = "Domain", ["editable"] = false, ["width"] = 180 },
+                new JsonObject { ["id"] = "name", ["label"] = "Name", ["editable"] = false, ["width"] = 160 },
+                new JsonObject { ["id"] = "value", ["label"] = "Value" },
+                new JsonObject { ["id"] = "path", ["label"] = "Path", ["editable"] = false, ["width"] = 70 },
+                new JsonObject { ["id"] = "expires", ["label"] = "Expires", ["editable"] = false, ["width"] = 130 }),
+            ["rows"] = rows,
+        };
+
+        return new JsonObject
+        {
+            ["type"] = "column",
+            ["padding"] = 16,
+            ["gap"] = 10,
+            ["scroll"] = true,
+            ["children"] = new JsonArray(
+                Row(Text("Cookies", "heading"), new JsonObject { ["type"] = "spacer" }, Button("clearCookies", "Clear All", "ghost")),
+                Text("Responses set cookies and later requests to the same site send them back, like a browser. They're kept in your profile, not in the project.", "muted"),
+                Row(
+                    Input("newDomain", string.Empty, "Domain (api.example.com)", grow: true),
+                    Input("newName", string.Empty, "Name", grow: true),
+                    Input("newValue", string.Empty, "Value", grow: true),
+                    Button("addCookie", "Add", "secondary")),
+                cookies.Count == 0 ? Text("No cookies yet.", "muted") : table),
+        };
+    }
+
+    private static JsonNode CookieRows(IReadOnlyList<System.Net.Cookie> cookies)
+    {
+        var rows = new JsonArray();
+        var i = 0;
+        foreach (var cookie in cookies)
+        {
+            rows.Add((JsonNode)new JsonObject { ["id"] = $"c{i++}", ["cells"] = new JsonObject { ["name"] = cookie.Name, ["value"] = cookie.Value, ["domain"] = cookie.Domain, ["path"] = cookie.Path } });
+        }
+
+        return new JsonObject
+        {
+            ["type"] = "column",
+            ["gap"] = 8,
+            ["scroll"] = true,
+            ["children"] = new JsonArray(
+                Row(Text(cookies.Count == 0 ? "This response set no cookies." : "Set by this response:", "muted"), new JsonObject { ["type"] = "spacer" }, Button("manageCookies", "Manage Cookies", "ghost")),
+                new JsonObject
+                {
+                    ["type"] = "table",
+                    ["id"] = "responseCookies",
+                    ["columns"] = new JsonArray(
+                        new JsonObject { ["id"] = "name", ["label"] = "Name", ["editable"] = false, ["width"] = 160 },
+                        new JsonObject { ["id"] = "value", ["label"] = "Value", ["editable"] = false },
+                        new JsonObject { ["id"] = "domain", ["label"] = "Domain", ["editable"] = false, ["width"] = 160 },
+                        new JsonObject { ["id"] = "path", ["label"] = "Path", ["editable"] = false, ["width"] = 70 }),
+                    ["rows"] = rows,
+                }),
         };
     }
 
@@ -318,6 +465,23 @@ public static class Ui
         }
 
         return option;
+    }
+
+    /// <summary>A right-click menu entry ("-": a separator).</summary>
+    private static JsonNode MenuEntry(string id, string label, bool danger = false)
+    {
+        var entry = new JsonObject { ["label"] = label };
+        if (id != "-")
+        {
+            entry["id"] = id;
+        }
+
+        if (danger)
+        {
+            entry["danger"] = true;
+        }
+
+        return entry;
     }
 
     private static JsonNode Divider() => new JsonObject { ["type"] = "divider" };
