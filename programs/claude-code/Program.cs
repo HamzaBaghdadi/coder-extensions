@@ -161,7 +161,11 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
         }
     }
 
-    /// <summary>A terminal running <c>claude</c>, with the variables that make it connect to Coder at once.</summary>
+    /// <summary>
+    /// Claude Code in its tab in Coder's secondary side bar: a terminal running <c>claude</c> with the variables
+    /// that connect it to Coder at once. When it is already open, Coder just shows it. Without the CLI, the tab
+    /// opens a shell that explains how to install it, and the next time (once installed) Claude replaces it.
+    /// </summary>
     private async Task OpenTerminalAsync(CancellationToken cancellationToken)
     {
         if (_server is null)
@@ -169,31 +173,48 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
             throw new RpcException(RpcException.InternalError, "Not started yet.");
         }
 
-        if (ClaudeCli.CommandLine() is not { } commandLine)
-        {
-            await ShowAsync("Claude Code isn't installed: get it at https://claude.com/claude-code (then run \"claude\" once to sign in).", cancellationToken);
-            return;
-        }
-
-        await coder.RequestAsync("terminal/create", new JsonObject
+        var request = new JsonObject
         {
             ["name"] = "Claude Code",
-            ["command"] = commandLine,
+            ["view"] = ViewId,
             ["cwd"] = _folders.FirstOrDefault(),
             ["env"] = new JsonObject
             {
                 ["CLAUDE_CODE_SSE_PORT"] = _server.Port.ToString(CultureInfo.InvariantCulture),
                 ["ENABLE_IDE_INTEGRATION"] = "true",
             },
-        }, cancellationToken);
+        };
+        if (ClaudeCli.CommandLine() is { } commandLine)
+        {
+            request["command"] = commandLine;
+            request["replace"] = _showingInstallHelp; // the help shell gives way to Claude
+            _showingInstallHelp = false;
+        }
+        else
+        {
+            request["message"] = InstallHelp;
+            _showingInstallHelp = true;
+        }
+
+        await coder.RequestAsync("terminal/create", request, cancellationToken);
     }
+
+    public const string ViewId = "claude-code.view";
+
+    private bool _showingInstallHelp;
+
+    /// <summary>Shown above the tab's terminal when the CLI is missing (plain text: Coder shows it as a banner); the shell below can run the install command.</summary>
+    private static string InstallHelp =>
+        "Claude Code isn't installed yet. Run this in the terminal below to install it:\n\n    "
+        + (OperatingSystem.IsWindows() ? "irm https://claude.ai/install.ps1 | iex" : "curl -fsSL https://claude.ai/install.sh | bash")
+        + "\n\nThen run \"claude\" once to sign in, and press Ctrl+Escape to start Claude here, connected to Coder. More: https://claude.com/claude-code";
 
     /// <summary>Puts the selected lines into Claude's prompt as <c>@file#L3-9</c>.</summary>
     private async Task AddSelectionAsync(CancellationToken cancellationToken)
     {
         if (_server is null || _server.Clients.Count == 0)
         {
-            await ShowAsync("Claude Code isn't connected: run \"Claude Code: Open in Terminal\" first.", cancellationToken);
+            await ShowAsync("Claude Code isn't connected: open the Claude Code tab first (Ctrl+Escape).", cancellationToken);
             return;
         }
 
