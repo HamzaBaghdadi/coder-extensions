@@ -17,9 +17,12 @@ public sealed class IntegrationTests : IAsyncLifetime
     private readonly FakeCoder _coder = new();
     private Integration _integration = null!;
 
+    /// <summary>Where the program finds <c>claude</c> (null: not installed), so tests don't depend on this machine.</summary>
+    private string? _claude;
+
     public async ValueTask InitializeAsync()
     {
-        _integration = new Integration(_coder.ExtensionSide, coderPid: 4242, _lockFolder);
+        _integration = new Integration(_coder.ExtensionSide, coderPid: 4242, _lockFolder, () => _claude);
         _integration.Register(new TaskCompletionSource());
         _coder.Connect(_integration);
         await _coder.Coder.RequestAsync("initialize", new JsonObject { ["workspaceFolders"] = new JsonArray(_work) });
@@ -177,23 +180,27 @@ public sealed class IntegrationTests : IAsyncLifetime
         _coder.Answer("window/showMessage", _ => new JsonObject());
         _coder.Answer("editor/selection", _ => CoderSelection(file, "x", 3, 0, 7, 0));
 
-        // Claude opens in its side-bar tab, connected to this server; without the CLI, the tab explains how to install it.
+        // Claude opens in its side-bar tab, run directly and connected to this server.
+        _claude = @"C:\Users\Some One\.local\bin\claude.exe";
         await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.OpenCommand });
         var terminal = _coder.Last("terminal/create")!;
         Assert.Equal(("Claude Code", Integration.ViewId, _work), (terminal["name"]!.GetValue<string>(), terminal["view"]!.GetValue<string>(), terminal["cwd"]!.GetValue<string>()));
         Assert.Equal(_integration.Port.ToString(), terminal["env"]!["CLAUDE_CODE_SSE_PORT"]!.GetValue<string>());
         Assert.Equal("true", terminal["env"]!["ENABLE_IDE_INTEGRATION"]!.GetValue<string>());
-        if (ClaudeCli.CommandLine() is not null)
+        Assert.Equal(_claude, terminal["program"]!.GetValue<string>());
+        Assert.Empty(terminal["args"]!.AsArray());
+        Assert.Null(terminal["message"]);
+        if (OperatingSystem.IsWindows())
         {
-            Assert.NotNull(terminal["command"]);
-            Assert.Null(terminal["message"]);
+            Assert.Equal($"& \"{_claude}\"", terminal["command"]!.GetValue<string>()); // for a Coder that can only type it (PowerShell)
         }
-        else
-        {
-            Assert.Null(terminal["command"]);
-            Assert.Contains("isn't installed", terminal["message"]!.GetValue<string>(), StringComparison.Ordinal);
-            Assert.Contains("install", terminal["message"]!.GetValue<string>(), StringComparison.Ordinal);
-        }
+
+        // npm's claude.cmd runs through cmd.exe.
+        _claude = @"C:\npm\claude.cmd";
+        await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.OpenCommand });
+        terminal = _coder.Last("terminal/create")!;
+        Assert.Equal(("cmd.exe", "/c", _claude), (terminal["program"]!.GetValue<string>(), terminal["args"]![0]!.GetValue<string>(), terminal["args"]![1]!.GetValue<string>()));
+        _claude = null;
 
         // With no Claude connected, adding the selection explains why nothing happened.
         await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.AddSelectionCommand });
@@ -204,6 +211,51 @@ public sealed class IntegrationTests : IAsyncLifetime
         await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.AddSelectionCommand });
         var mention = await claude.NextNotificationAsync("at_mentioned");
         Assert.Equal((file, 3, 6), (mention["filePath"]!.GetValue<string>(), mention["lineStart"]!.GetValue<int>(), mention["lineEnd"]!.GetValue<int>())); // ends at line 7's start: lines 3-6
+    }
+
+    [Fact]
+    public async Task Without_the_cli_Coder_asks_to_install_it_and_the_tab_runs_the_installer_then_claude()
+    {
+        _coder.Answer("terminal/create", _ => new JsonObject());
+        _coder.Answer("window/showMessageRequest", p => p!["actions"]![0]!.DeepClone()); // the user picks "Install Claude Code"
+
+        await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.OpenCommand });
+        var question = _coder.Last("window/showMessageRequest")!;
+        Assert.Equal("Claude Code isn't installed. Install it now?", question["message"]!.GetValue<string>());
+        Assert.Contains(ClaudeCli.InstallerUrl, question["detail"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Equal(Integration.InstallAction, question["actions"]![0]!["title"]!.GetValue<string>());
+
+        var terminal = _coder.Last("terminal/create")!;
+        var (program, arguments) = ClaudeCli.InstallThenRun();
+        Assert.Equal(program, terminal["program"]!.GetValue<string>());
+        Assert.Equal(arguments, terminal["args"]!.AsArray().Select(a => a!.GetValue<string>()));
+        Assert.Contains(ClaudeCli.InstallCommand, arguments[^1], StringComparison.Ordinal); // the installer, then Claude
+        Assert.True(terminal["replace"]!.GetValue<bool>());
+        Assert.Equal(_integration.Port.ToString(), terminal["env"]!["CLAUDE_CODE_SSE_PORT"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task Without_the_cli_declining_or_an_older_coder_shows_how_to_install_it()
+    {
+        _coder.Answer("terminal/create", _ => new JsonObject());
+
+        // "Not Now": the tab explains how to install it by hand.
+        _coder.Answer("window/showMessageRequest", p => p!["actions"]![1]!.DeepClone());
+        await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.OpenCommand });
+        var terminal = _coder.Last("terminal/create")!;
+        Assert.Null(terminal["program"]);
+        Assert.Contains(ClaudeCli.InstallCommand, terminal["message"]!.GetValue<string>(), StringComparison.Ordinal);
+
+        // A Coder before 0.5.0 can't ask (unknown method): the same help, no error.
+        _coder.AnswerAsync("window/showMessageRequest", _ => throw new RpcException(RpcException.MethodNotFound, "Unknown method window/showMessageRequest."));
+        await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.OpenCommand });
+        Assert.Contains("isn't installed", _coder.Last("terminal/create")!["message"]!.GetValue<string>(), StringComparison.Ordinal);
+
+        // Once installed, Claude replaces the help shell.
+        _claude = "claude.exe";
+        await _coder.Coder.RequestAsync("commands/execute", new JsonObject { ["command"] = Integration.OpenCommand });
+        terminal = _coder.Last("terminal/create")!;
+        Assert.Equal(("claude.exe", true), (terminal["program"]!.GetValue<string>(), terminal["replace"]!.GetValue<bool>()));
     }
 
     [Fact]

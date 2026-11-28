@@ -1,0 +1,30 @@
+{
+  "publisher": "coder",
+  "name": "error-lens",
+  "displayName": "Error Lens",
+  "description": "See errors and warnings where they happen: each line's problem is shown at its end, colored by severity, as you type.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["Linters", "Other"],
+  "keywords": ["errors", "warnings", "diagnostics", "inline", "lens", "problems"],
+  "coder": {
+    "program": {
+      "win-x64": "bin/error-lens.exe",
+      "win-arm64": "bin/error-lens.exe",
+      "linux-x64": "bin/error-lens",
+      "linux-arm64": "bin/error-lens",
+      "osx-x64": "bin/error-lens",
+      "osx-arm64": "bin/error-lens"
+    }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "errorLens.toggle", "title": "Toggle", "category": "Error Lens" }
+    ]
+  }
+}

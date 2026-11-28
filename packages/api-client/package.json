@@ -1,0 +1,38 @@
+{
+  "publisher": "coder",
+  "name": "api-client",
+  "displayName": "API Client",
+  "description": "Build, send and save HTTP requests in Coder: collections, params, headers, body, auth, environments with {{variables}}, and pretty responses.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["Testing", "Other"],
+  "keywords": ["http", "rest", "api", "requests", "client", "json"],
+  "coder": {
+    "program": {
+      "win-x64": "bin/api-client.exe",
+      "win-arm64": "bin/api-client.exe",
+      "linux-x64": "bin/api-client",
+      "linux-arm64": "bin/api-client",
+      "osx-x64": "bin/api-client",
+      "osx-arm64": "bin/api-client"
+    },
+    "views": [
+      { "id": "apiClient.collections", "title": "API Client", "location": "secondarySidebar", "type": "panel", "command": "apiClient.showCollections" }
+    ],
+    "panels": [
+      { "id": "apiClient.request", "title": "Request" },
+      { "id": "apiClient.environments", "title": "Environments" }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      { "command": "apiClient.showCollections", "title": "Open", "category": "API Client" },
+      { "command": "apiClient.newRequest", "title": "New Request", "category": "API Client" }
+    ]
+  }
+}

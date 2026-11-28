@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace ClaudeCode;
+namespace Coder.Extensions.Rpc;
 
 /// <summary>An error the other side should see as a JSON-RPC error.</summary>
 public sealed class RpcException(int code, string message) : Exception(message)

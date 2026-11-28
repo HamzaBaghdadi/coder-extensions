@@ -11,8 +11,13 @@ namespace ClaudeCode;
 /// </summary>
 public static class Program
 {
-    public static async Task<int> Main()
+    public static async Task<int> Main(string[] args)
     {
+        if (args.Contains("--acp"))
+        {
+            return await Acp.AcpMain.RunAsync(); // Claude Code as an ACP agent (Coder Agent's picker)
+        }
+
         var coderPid = int.TryParse(Environment.GetEnvironmentVariable("CODER_PID"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var pid) ? pid : Environment.ProcessId;
         var stdio = new ContentLengthStream(Console.OpenStandardInput(), Console.OpenStandardOutput());
         var coder = new JsonRpcPeer(stdio.WriteAsync);
@@ -43,8 +48,11 @@ public static class Program
 }
 
 /// <summary>Everything between Coder and Claude Code; one per run.</summary>
-public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFolder) : IAsyncDisposable
+/// <param name="findClaude">Finds the <c>claude</c> executable (null: not installed); tests replace it.</param>
+public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFolder, Func<string?>? findClaude = null) : IAsyncDisposable
 {
+    private readonly Func<string?> _findClaude = findClaude ?? ClaudeCli.Find;
+
     public const string OpenCommand = "claude-code.open";
     public const string AddSelectionCommand = "claude-code.addSelection";
     private static readonly string Version = typeof(Integration).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "1.0.0";
@@ -162,9 +170,10 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
     }
 
     /// <summary>
-    /// Claude Code in its tab in Coder's secondary side bar: a terminal running <c>claude</c> with the variables
-    /// that connect it to Coder at once. When it is already open, Coder just shows it. Without the CLI, the tab
-    /// opens a shell that explains how to install it, and the next time (once installed) Claude replaces it.
+    /// Claude Code in its tab in Coder's secondary side bar: <c>claude</c> run directly in a terminal, with the
+    /// variables that connect it to Coder at once. When it is already open, Coder just shows it. Without the
+    /// CLI, Coder asks whether to install it: yes runs Anthropic's installer in the tab, then Claude (which asks
+    /// to sign in the first time); no (or a Coder without questions) shows how to install it by hand.
     /// </summary>
     private async Task OpenTerminalAsync(CancellationToken cancellationToken)
     {
@@ -184,30 +193,63 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
                 ["ENABLE_IDE_INTEGRATION"] = "true",
             },
         };
-        if (ClaudeCli.CommandLine() is { } commandLine)
+        if (_findClaude() is { } claude)
         {
-            request["command"] = commandLine;
-            request["replace"] = _showingInstallHelp; // the help shell gives way to Claude
-            _showingInstallHelp = false;
+            var (program, arguments) = ClaudeCli.Launch(claude);
+            request["program"] = program;
+            request["args"] = new JsonArray([.. arguments.Select(a => (JsonNode)a)]);
+            request["command"] = ClaudeCli.TypedCommand(claude); // what a Coder before 0.5.0 (no "program") types instead
+            request["replace"] = _showingHelp; // the help shell gives way to Claude
+            _showingHelp = false;
+        }
+        else if (await AskToInstallAsync(cancellationToken))
+        {
+            var (program, arguments) = ClaudeCli.InstallThenRun();
+            request["program"] = program;
+            request["args"] = new JsonArray([.. arguments.Select(a => (JsonNode)a)]);
+            request["message"] = "Installing Claude Code with Anthropic's installer. Claude starts here when it's done; the first time, it asks you to sign in.";
+            request["replace"] = true;
+            _showingHelp = false;
         }
         else
         {
             request["message"] = InstallHelp;
-            _showingInstallHelp = true;
+            _showingHelp = true;
         }
 
         await coder.RequestAsync("terminal/create", request, cancellationToken);
     }
 
     public const string ViewId = "claude-code.view";
+    public const string InstallAction = "Install Claude Code";
 
-    private bool _showingInstallHelp;
+    private bool _showingHelp;
 
-    /// <summary>Shown above the tab's terminal when the CLI is missing (plain text: Coder shows it as a banner); the shell below can run the install command.</summary>
+    /// <summary>Asks whether to install the CLI now. False when the user says no, or Coder can't ask (before 0.5.0).</summary>
+    private async Task<bool> AskToInstallAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var answer = await coder.RequestAsync("window/showMessageRequest", new JsonObject
+            {
+                ["message"] = "Claude Code isn't installed. Install it now?",
+                ["detail"] = $"Coder will run Anthropic's official installer ({ClaudeCli.InstallerUrl}) in the Claude Code tab, then start Claude. You'll need a Claude account to sign in.",
+                ["actions"] = new JsonArray(new JsonObject { ["title"] = InstallAction }, new JsonObject { ["title"] = "Not Now" }),
+            }, cancellationToken);
+            return answer?["title"]?.GetValue<string>() == InstallAction;
+        }
+        catch (RpcException exception)
+        {
+            Log.Write($"Couldn't ask to install Claude Code ({exception.Message}); showing how instead.");
+            return false;
+        }
+    }
+
+    /// <summary>Shown above the tab's terminal when the CLI is missing and won't be installed now (plain text: Coder shows it as a banner).</summary>
     private static string InstallHelp =>
         "Claude Code isn't installed yet. Run this in the terminal below to install it:\n\n    "
-        + (OperatingSystem.IsWindows() ? "irm https://claude.ai/install.ps1 | iex" : "curl -fsSL https://claude.ai/install.sh | bash")
-        + "\n\nThen run \"claude\" once to sign in, and press Ctrl+Escape to start Claude here, connected to Coder. More: https://claude.com/claude-code";
+        + ClaudeCli.InstallCommand
+        + "\n\nThen press Ctrl+Escape to start Claude here, connected to Coder. More: https://claude.com/claude-code";
 
     /// <summary>Puts the selected lines into Claude's prompt as <c>@file#L3-9</c>.</summary>
     private async Task AddSelectionAsync(CancellationToken cancellationToken)
@@ -250,27 +292,58 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
     }
 }
 
-/// <summary>Finds the <c>claude</c> command: on PATH, or where its installers put it.</summary>
+/// <summary>Finds, starts and installs the <c>claude</c> command.</summary>
 public static class ClaudeCli
 {
-    /// <summary>What to type in a terminal to start it, or null when it isn't installed.</summary>
-    public static string? CommandLine()
+    public static string InstallerUrl => OperatingSystem.IsWindows() ? "https://claude.ai/install.ps1" : "https://claude.ai/install.sh";
+
+    /// <summary>The install command a user types (PowerShell on Windows, any shell elsewhere).</summary>
+    public static string InstallCommand => OperatingSystem.IsWindows() ? $"irm {InstallerUrl} | iex" : $"curl -fsSL {InstallerUrl} | bash";
+
+    /// <summary>Where Anthropic's installer puts it.</summary>
+    public static string InstalledPath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", OperatingSystem.IsWindows() ? "claude.exe" : "claude");
+
+    /// <summary>The full path of the <c>claude</c> executable (on PATH, or where its installers put it), or null when it isn't installed.</summary>
+    public static string? Find()
     {
         var extensions = OperatingSystem.IsWindows()
             ? (Environment.GetEnvironmentVariable("PATHEXT") ?? ".EXE;.CMD;.BAT").Split(';', StringSplitOptions.RemoveEmptyEntries)
             : [string.Empty];
         var path = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-        if (path.Any(folder => extensions.Any(extension => File.Exists(Path.Combine(folder.Trim('"'), "claude" + extension)))))
+        foreach (var folder in path)
         {
-            return "claude";
+            foreach (var extension in extensions)
+            {
+                var candidate = Path.Combine(folder.Trim('"'), "claude" + extension.ToLowerInvariant());
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
         }
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string[] candidates = OperatingSystem.IsWindows()
-            ? [Path.Combine(home, ".local", "bin", "claude.exe"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "claude.cmd")]
-            : [Path.Combine(home, ".local", "bin", "claude"), Path.Combine(home, ".claude", "local", "claude"), "/usr/local/bin/claude", "/opt/homebrew/bin/claude"];
-        return candidates.FirstOrDefault(File.Exists) is { } found
-            ? found.Contains(' ', StringComparison.Ordinal) ? $"\"{found}\"" : found
-            : null;
+            ? [InstalledPath, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "claude.cmd")]
+            : [InstalledPath, Path.Combine(home, ".claude", "local", "claude"), "/usr/local/bin/claude", "/opt/homebrew/bin/claude"];
+        return candidates.FirstOrDefault(File.Exists);
     }
+
+    /// <summary>How Coder runs it directly: an .exe as is; a .cmd or .bat (npm's) through cmd.exe.</summary>
+    public static (string Program, string[] Arguments) Launch(string claude) =>
+        claude.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || claude.EndsWith(".bat", StringComparison.OrdinalIgnoreCase)
+            ? ("cmd.exe", ["/c", claude])
+            : (claude, []);
+
+    /// <summary>What a Coder that can't run programs directly types into the shell: PowerShell's call operator for a quoted path.</summary>
+    public static string TypedCommand(string claude) =>
+        !claude.Contains(' ', StringComparison.Ordinal) ? claude
+        : OperatingSystem.IsWindows() ? $"& \"{claude}\""
+        : $"\"{claude}\"";
+
+    /// <summary>Runs Anthropic's installer, then Claude from where the installer put it (the shell's PATH isn't updated yet).</summary>
+    public static (string Program, string[] Arguments) InstallThenRun() => OperatingSystem.IsWindows()
+        ? ("powershell.exe", ["-NoProfile", "-Command", $"{InstallCommand}; if (Test-Path -LiteralPath '{InstalledPath.Replace("'", "''", StringComparison.Ordinal)}') {{ & '{InstalledPath.Replace("'", "''", StringComparison.Ordinal)}' }}"])
+        : ("/bin/sh", ["-c", $"{InstallCommand} && exec \"$HOME/.local/bin/claude\""]);
 }
