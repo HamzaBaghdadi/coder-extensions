@@ -5,9 +5,10 @@
       "name": "csharp-snippets",
       "displayName": "C# Snippets",
       "description": "The C# snippets VS Code users know: prop, ctor, cw, foreach, try, switch, class and 35 more, with tab stops and the file name filled in.",
-      "version": "1.0.0",
-      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.csharp-snippets-1.0.0/coder.csharp-snippets-1.0.0.zip",
-      "sha256": "E28DD43BC52A5899EAA7262C21D7C1C4501E4FA5758B7F1684795167887F7CAC",
+      "version": "1.0.1",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.csharp-snippets-1.0.1/coder.csharp-snippets-1.0.1.zip",
+      "sha256": "04067F453844BF233E1DAECB18ADAFB4F254096AB6DC713E01D21B90D149813E",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/csharp-snippets/icon.png",
       "downloads": 0,
       "verified": true
     },
@@ -16,14 +17,49 @@
       "name": "claude-code",
       "displayName": "Claude Code for Coder",
       "description": "Use Claude Code with Coder: it sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
-      "version": "1.0.1",
+      "version": "1.1.0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/claude-code/icon.png",
       "downloads": 0,
       "verified": true,
       "program": true,
       "platforms": {
         "win-x64": {
-          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.claude-code-1.0.1/coder.claude-code-1.0.1-win-x64.zip",
-          "sha256": "0520F70769766433B150F5E30F65EC105592E639F49C42DF56C5698EB127F091"
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.claude-code-1.1.0/coder.claude-code-1.1.0-win-x64.zip",
+          "sha256": "10999C6135F6C44F68002DA588D4E76C77195F76EB2C8ABD8359048D25100E36"
+        }
+      }
+    },
+    {
+      "publisher": "coder",
+      "name": "error-lens",
+      "displayName": "Error Lens",
+      "description": "See errors and warnings where they happen: each line's problem is shown at its end, colored by severity, as you type.",
+      "version": "1.0.0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/error-lens/icon.png",
+      "downloads": 0,
+      "verified": true,
+      "program": true,
+      "platforms": {
+        "win-x64": {
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.error-lens-1.0.0/coder.error-lens-1.0.0-win-x64.zip",
+          "sha256": "F97C3A5570A608C7A1DAFD083EECC18EBAAA6312C7DECDD1542DAF28D30A24EF"
+        }
+      }
+    },
+    {
+      "publisher": "coder",
+      "name": "api-client",
+      "displayName": "API Client",
+      "description": "Build, send and save HTTP requests in Coder: collections, params, headers, body, file uploads, auth, environments with {{variables}}, cookies, and pretty responses.",
+      "version": "1.0.0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/api-client/icon.png",
+      "downloads": 0,
+      "verified": true,
+      "program": true,
+      "platforms": {
+        "win-x64": {
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.api-client-1.0.0/coder.api-client-1.0.0-win-x64.zip",
+          "sha256": "6EAC58AB221FA4572CF9685B719B36397E2CC1DEDA6BA9A3C91B40652F9E46FA"
         }
       }
     }
