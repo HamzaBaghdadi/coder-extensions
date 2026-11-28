@@ -22,8 +22,8 @@
       "program": true,
       "platforms": {
         "win-x64": {
-          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.claude-code-1.0.1/coder.claude-code-1.0.0-win-x64.zip",
-          "sha256": "F92AAB0B480D778051EBD0C711EE9B10AB106EBDF0ACF8961318CFEFC9DA4CE7"
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.claude-code-1.0.1/coder.claude-code-1.0.1-win-x64.zip",
+          "sha256": "0520F70769766433B150F5E30F65EC105592E639F49C42DF56C5698EB127F091"
         }
       }
     }
