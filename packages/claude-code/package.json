@@ -5,6 +5,7 @@
   "description": "Use Claude Code with Coder: it sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
   "version": "1.1.0",
   "license": "Apache-2.0",
+  "icon": "icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/HamzaBaghdadi/coder-extensions"

@@ -24,4 +24,10 @@
     <InternalsVisibleTo Include="ClaudeCode.Tests" />
   </ItemGroup>
 
+  <!-- JSON-RPC with Coder (Content-Length framed stdio), shared by this repository's programs. -->
+  <ItemGroup>
+    <Compile Include="..\shared\JsonRpc.cs" Link="Shared\JsonRpc.cs" />
+    <Using Include="Coder.Extensions.Rpc" />
+  </ItemGroup>
+
 </Project>

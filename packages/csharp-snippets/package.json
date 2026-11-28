@@ -3,8 +3,9 @@
   "name": "csharp-snippets",
   "displayName": "C# Snippets",
   "description": "The C# snippets VS Code users know: prop, ctor, cw, foreach, try, switch, class and 35 more, with tab stops and the file name filled in.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
+  "icon": "icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/HamzaBaghdadi/coder-extensions"

@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\claude-code\ClaudeCode.csproj" />
     <Using Include="Xunit" />
+    <Using Include="Coder.Extensions.Rpc" />
   </ItemGroup>
 
 </Project>
