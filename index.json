@@ -2,6 +2,24 @@
   "extensions": [
     {
       "publisher": "coder",
+      "name": "csharp",
+      "displayName": "C# for Coder",
+      "description": "C# and .NET in Coder: Microsoft's Roslyn language server (completions, errors, refactorings, go to definition), Solution Explorer, Test Explorer, a NuGet package manager, a debugger (netcoredbg), and build, run and publish.",
+      "version": "1.0.0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/csharp/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/csharp/README.md",
+      "downloads": 0,
+      "verified": true,
+      "program": true,
+      "platforms": {
+        "win-x64": {
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.csharp-1.0.0/coder.csharp-1.0.0-win-x64.zip",
+          "sha256": "2FABCE3D9BE8E7AFC53A625DA4CEF4DED37321B87905A0C9EE2752CE491A12D7"
+        }
+      }
+    },
+    {
+      "publisher": "coder",
       "name": "csharp-snippets",
       "displayName": "C# Snippets",
       "description": "The C# snippets VS Code users know: prop, ctor, cw, foreach, try, switch, class and 35 more, with tab stops and the file name filled in.",
@@ -131,6 +149,45 @@
       "sha256": "1A5334CCC92CB74892C013F3F9D6D6F6F069FB3E393D4DC255E5DD735BA9AAD3",
       "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/angular/icon.png",
       "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/angular/README.md",
+      "downloads": 0,
+      "verified": true
+    },
+    {
+      "publisher": "coder",
+      "name": "react-snippets",
+      "displayName": "React Snippets",
+      "description": "34 React snippets: function and arrow components named after the file, every hook (us, ue, um, ucb, ur...), context with a provider, error boundaries, map and conditional rendering.",
+      "version": "1.0.0",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.react-snippets-1.0.0/coder.react-snippets-1.0.0.zip",
+      "sha256": "F1326B626F924E92CEE2231D47C9B02AC2C87A952599A765465A01C478AFDD0D",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/react-snippets/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/react-snippets/README.md",
+      "downloads": 0,
+      "verified": true
+    },
+    {
+      "publisher": "coder",
+      "name": "nextjs-snippets",
+      "displayName": "Next.js Snippets",
+      "description": "37 Next.js App Router snippets: page, layout, loading, error and not-found files, route handlers, server actions, metadata, proxy.ts and the next/navigation hooks.",
+      "version": "1.0.0",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.nextjs-snippets-1.0.0/coder.nextjs-snippets-1.0.0.zip",
+      "sha256": "21EED5F2E3D4CAEEDBC74D3F8662A223E45BADCCFD7027C2B71936BDBCE788E8",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/nextjs-snippets/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/nextjs-snippets/README.md",
+      "downloads": 0,
+      "verified": true
+    },
+    {
+      "publisher": "coder",
+      "name": "react-native-snippets",
+      "displayName": "React Native Snippets",
+      "description": "29 React Native snippets: components with StyleSheet styles, View, Text, Pressable, FlatList, TextInput, Modal, Platform and Alert, plus Expo Router layouts and screens.",
+      "version": "1.0.0",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.react-native-snippets-1.0.0/coder.react-native-snippets-1.0.0.zip",
+      "sha256": "2A17B4B324574F80CCD3F00B927D8DB56F30CB8593AE7FC7AF80F84F53CE18F2",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/react-native-snippets/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/react-native-snippets/README.md",
       "downloads": 0,
       "verified": true
     }

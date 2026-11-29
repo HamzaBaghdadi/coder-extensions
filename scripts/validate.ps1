@@ -89,6 +89,13 @@ function Test-Package($id, $entry, [string]$rid, [string]$download, [string]$sha
     # verified entries may bring one, every package at an exact version, and its script inside them.
     foreach ($server in $servers) {
       if (-not $entry.verified) { Problem $label 'only verified entries may include a language server' }
+      if ($server.program -eq $true) {
+        # It runs the extension's own program (checked with coder.program above), not an npm package.
+        if ([string]::IsNullOrWhiteSpace($server.name)) { Problem $label 'a language server has no "name"' }
+        if (@($server.languages).Count -eq 0) { Problem $label "language server $($server.name) has no languages" }
+        if ($null -eq $program) { Problem $label "language server $($server.name) runs the extension's program, but there is no coder.program" }
+        continue
+      }
       foreach ($field in 'name', 'script') { if ([string]::IsNullOrWhiteSpace($server.$field)) { Problem $label "a language server has no `"$field`"" } }
       if (@($server.languages).Count -eq 0) { Problem $label "language server $($server.name) has no languages" }
       if (@($server.npm).Count -eq 0) { Problem $label "language server $($server.name) has no npm packages" }
