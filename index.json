@@ -5,9 +5,9 @@
       "name": "csharp-snippets",
       "displayName": "C# Snippets",
       "description": "The C# snippets VS Code users know: prop, ctor, cw, foreach, try, switch, class and 35 more, with tab stops and the file name filled in.",
-      "version": "1.0.1",
-      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.csharp-snippets-1.0.1/coder.csharp-snippets-1.0.1.zip",
-      "sha256": "04067F453844BF233E1DAECB18ADAFB4F254096AB6DC713E01D21B90D149813E",
+      "version": "1.0.2",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.csharp-snippets-1.0.2/coder.csharp-snippets-1.0.2.zip",
+      "sha256": "8D3D6C611DF34F43703B6DBF32A59C0E31CE325D27D988ECF3044D2FD056AFBB",
       "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/csharp-snippets/icon.png",
       "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/csharp-snippets/README.md",
       "downloads": 0,
@@ -18,7 +18,7 @@
       "name": "claude-code",
       "displayName": "Claude Code for Coder",
       "description": "Use Claude Code with Coder: chat with it in its own panel, or run it in a terminal. It sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/claude-code/icon.png",
       "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/claude-code/README.md",
       "downloads": 0,
@@ -26,8 +26,8 @@
       "program": true,
       "platforms": {
         "win-x64": {
-          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.claude-code-1.2.0/coder.claude-code-1.2.0-win-x64.zip",
-          "sha256": "6273CACDF17A9893BD8F89315B6EE403E284C99582943DC961803C8444097F46"
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.claude-code-1.2.1/coder.claude-code-1.2.1-win-x64.zip",
+          "sha256": "33F12991478AB825BA7E7A41462DF225F59816ACF68289BC4B4625E1C51BB1A7"
         }
       }
     },
@@ -54,7 +54,7 @@
       "name": "error-lens",
       "displayName": "Error Lens",
       "description": "See errors and warnings where they happen: each line's problem is shown at its end, colored by severity, as you type.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/error-lens/icon.png",
       "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/error-lens/README.md",
       "downloads": 0,
@@ -62,8 +62,8 @@
       "program": true,
       "platforms": {
         "win-x64": {
-          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.error-lens-1.0.0/coder.error-lens-1.0.0-win-x64.zip",
-          "sha256": "F97C3A5570A608C7A1DAFD083EECC18EBAAA6312C7DECDD1542DAF28D30A24EF"
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.error-lens-1.0.1/coder.error-lens-1.0.1-win-x64.zip",
+          "sha256": "22F20D505D6FFE393D0E5EF9F567522E0EE6F9D04DE01DAABE6CF542B1486F09"
         }
       }
     },
@@ -72,7 +72,7 @@
       "name": "api-client",
       "displayName": "API Client",
       "description": "Build, send and save HTTP requests in Coder: collections, params, headers, body, file uploads, auth, environments with {{variables}}, cookies, and pretty responses.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/api-client/icon.png",
       "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/api-client/README.md",
       "downloads": 0,
@@ -80,8 +80,8 @@
       "program": true,
       "platforms": {
         "win-x64": {
-          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.api-client-1.0.0/coder.api-client-1.0.0-win-x64.zip",
-          "sha256": "6EAC58AB221FA4572CF9685B719B36397E2CC1DEDA6BA9A3C91B40652F9E46FA"
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.api-client-1.0.1/coder.api-client-1.0.1-win-x64.zip",
+          "sha256": "B59981C88BBADBEABC43F0996CDFD8A9DC0E9C89E5445C47D5C49CA1058318BC"
         }
       }
     },
@@ -90,9 +90,9 @@
       "name": "angular",
       "displayName": "Angular for Coder",
       "description": "Angular in Coder: completions, errors, hover, go to definition and rename inside templates (the Angular Language Service), plus 73 Angular snippets.",
-      "version": "1.0.0",
-      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.angular-1.0.0/coder.angular-1.0.0.zip",
-      "sha256": "ED368CB3E34658345E5E89395F04B77868AFBCECBED5C1B492766D2CA3288D66",
+      "version": "1.0.1",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.angular-1.0.1/coder.angular-1.0.1.zip",
+      "sha256": "1A5334CCC92CB74892C013F3F9D6D6F6F069FB3E393D4DC255E5DD735BA9AAD3",
       "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/angular/icon.png",
       "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/angular/README.md",
       "downloads": 0,
