@@ -1,0 +1,38 @@
+{
+  "publisher": "coder",
+  "name": "codex",
+  "displayName": "Codex for Coder",
+  "description": "Use OpenAI's Codex with Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first, with each change shown as a diff.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["AI"],
+  "keywords": ["codex", "openai", "chatgpt", "gpt", "ai", "agent"],
+  "coder": {
+    "program": {
+      "win-x64": "bin/coder-codex.exe",
+      "win-arm64": "bin/coder-codex.exe",
+      "linux-x64": "bin/coder-codex",
+      "linux-arm64": "bin/coder-codex",
+      "osx-x64": "bin/coder-codex",
+      "osx-arm64": "bin/coder-codex"
+    },
+    "views": [
+      { "id": "codex.view", "title": "Codex", "location": "secondarySidebar", "type": "agent", "agent": "codex.agent", "command": "codex.open" }
+    ],
+    "agents": [
+      { "id": "codex.agent", "name": "Codex", "args": ["--acp"] }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      { "command": "codex.open", "title": "Open", "category": "Codex" },
+      { "command": "codex.openTerminal", "title": "Open in Terminal", "category": "Codex" },
+      { "command": "codex.addSelection", "title": "Add Selection to Chat", "category": "Codex" }
+    ]
+  }
+}

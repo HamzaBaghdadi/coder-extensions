@@ -20,12 +20,15 @@ index.json                  The registry. Coder reads this file; every entry poi
 packages/                   The source of each package: package.json plus the files it lists.
   csharp-snippets/          A snippets extension (no program).
   claude-code/              An extension with a program (the program is added at build time).
+  codex/                    OpenAI Codex: a chat tab and a terminal, like Claude Code.
   error-lens/               Another one: inline diagnostics.
   api-client/               A Postman-style HTTP client, its interface in Coder panels.
 programs/                   Source of the programs that extensions ship (C#, .NET 10).
   shared/                   JsonRpc.cs: JSON-RPC with Coder, linked into every program.
   claude-code/              ClaudeCode.csproj: the Claude Code program (Acp/: its ACP agent mode).
   claude-code.Tests/        Its tests (xUnit).
+  codex/                    Codex.csproj: the Codex program (Acp/: an ACP agent over codex app-server).
+  codex.Tests/              Its tests (a fake app server in memory).
   error-lens/               ErrorLens.csproj: the Error Lens program.
   error-lens.Tests/         Its tests.
   api-client/               ApiClient.csproj: the API Client program (requests, collections, panels).
@@ -34,6 +37,8 @@ scripts/
   pack.ps1                  Zips a package folder (themes, snippets).
   build-program.ps1         Builds a program for each platform and zips it with its package.
   validate.ps1              Checks index.json the way Coder and CI do.
+tools/
+  IconTool/                 Draws every package icon.png from icons.json: the logo in one color on the black tile.
 .github/workflows/
   validate.yml              Runs validate.ps1 on pull requests and on pushes to main.
 dist/                       Build output (zips). Not committed: see .gitignore.
@@ -82,6 +87,7 @@ downloading the latest.
 
 ```powershell
 dotnet test programs/claude-code.Tests
+dotnet test programs/codex.Tests
 dotnet test programs/error-lens.Tests
 dotnet test programs/api-client.Tests
 ```
