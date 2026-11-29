@@ -51,6 +51,42 @@
     },
     {
       "publisher": "coder",
+      "name": "copilot",
+      "displayName": "GitHub Copilot for Coder",
+      "description": "Use the GitHub Copilot coding agent with Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first.",
+      "version": "1.0.0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/copilot/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/copilot/README.md",
+      "downloads": 0,
+      "verified": true,
+      "program": true,
+      "platforms": {
+        "win-x64": {
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.copilot-1.0.0/coder.copilot-1.0.0-win-x64.zip",
+          "sha256": "ACB1863B4BE317E0655E2D41F5F767C7DB7615B12DBB6D822CF77D23E39F765B"
+        }
+      }
+    },
+    {
+      "publisher": "coder",
+      "name": "kilo-code",
+      "displayName": "Kilo Code for Coder",
+      "description": "Use the Kilo Code agent with Coder: chat with it in its own panel, or run it in a terminal. Hundreds of models through Kilo or your own provider; it reads your project, runs commands and edits files, and asks first.",
+      "version": "1.0.0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/kilo-code/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/kilo-code/README.md",
+      "downloads": 0,
+      "verified": true,
+      "program": true,
+      "platforms": {
+        "win-x64": {
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.kilo-code-1.0.0/coder.kilo-code-1.0.0-win-x64.zip",
+          "sha256": "2AD47CA36733F80FCE237C9B7096588A61CFA6C1D30A50A838C9291473E136DB"
+        }
+      }
+    },
+    {
+      "publisher": "coder",
       "name": "error-lens",
       "displayName": "Error Lens",
       "description": "See errors and warnings where they happen: each line's problem is shown at its end, colored by severity, as you type.",
