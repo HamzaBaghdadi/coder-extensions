@@ -3,7 +3,7 @@
   "name": "angular",
   "displayName": "Angular for Coder",
   "description": "Angular in Coder: completions, errors, hover, go to definition and rename inside templates (the Angular Language Service), plus 73 Angular snippets.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

@@ -3,7 +3,7 @@
   "name": "api-client",
   "displayName": "API Client",
   "description": "Build, send and save HTTP requests in Coder: collections, params, headers, body, auth, environments with {{variables}}, and pretty responses.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

@@ -3,7 +3,7 @@
   "name": "error-lens",
   "displayName": "Error Lens",
   "description": "See errors and warnings where they happen: each line's problem is shown at its end, colored by severity, as you type.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {
