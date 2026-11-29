@@ -1,0 +1,39 @@
+{
+  "publisher": "coder",
+  "name": "copilot",
+  "displayName": "GitHub Copilot for Coder",
+  "description": "Use the GitHub Copilot coding agent with Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["AI"],
+  "keywords": ["copilot", "github copilot", "github", "ai", "agent"],
+  "coder": {
+    "program": {
+      "win-x64": "bin/coder-copilot.exe",
+      "win-arm64": "bin/coder-copilot.exe",
+      "linux-x64": "bin/coder-copilot",
+      "linux-arm64": "bin/coder-copilot",
+      "osx-x64": "bin/coder-copilot",
+      "osx-arm64": "bin/coder-copilot"
+    },
+    "views": [
+      { "id": "copilot.view", "title": "GitHub Copilot", "location": "secondarySidebar", "type": "agent", "agent": "copilot.agent", "command": "copilot.open" }
+    ],
+    "agents": [
+      { "id": "copilot.agent", "name": "GitHub Copilot", "args": ["--acp"] }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      { "command": "copilot.open", "title": "Open", "category": "GitHub Copilot" },
+      { "command": "copilot.openTerminal", "title": "Open in Terminal", "category": "GitHub Copilot" },
+      { "command": "copilot.signIn", "title": "Sign In", "category": "GitHub Copilot" },
+      { "command": "copilot.addSelection", "title": "Add Selection to Chat", "category": "GitHub Copilot" }
+    ]
+  }
+}

@@ -21,14 +21,21 @@ packages/                   The source of each package: package.json plus the fi
   csharp-snippets/          A snippets extension (no program).
   claude-code/              An extension with a program (the program is added at build time).
   codex/                    OpenAI Codex: a chat tab and a terminal, like Claude Code.
+  copilot/                  GitHub Copilot: its CLI's own ACP agent in a chat tab, and a terminal.
+  kilo-code/                Kilo Code: the same for the Kilo CLI.
   error-lens/               Another one: inline diagnostics.
   api-client/               A Postman-style HTTP client, its interface in Coder panels.
 programs/                   Source of the programs that extensions ship (C#, .NET 10).
   shared/                   JsonRpc.cs: JSON-RPC with Coder, linked into every program.
+    AgentBridge/            For agents whose CLI speaks ACP itself (Copilot, Kilo): finds, installs and runs it,
+                            passes ACP through (config options as modes and models, sign-in help), the commands.
+    AgentBridgeTests/       Its tests (a fake agent in memory), linked into copilot.Tests and kilo-code.Tests.
   claude-code/              ClaudeCode.csproj: the Claude Code program (Acp/: its ACP agent mode).
   claude-code.Tests/        Its tests (xUnit).
   codex/                    Codex.csproj: the Codex program (Acp/: an ACP agent over codex app-server).
   codex.Tests/              Its tests (a fake app server in memory).
+  copilot/, kilo-code/      Copilot.csproj, KiloCode.csproj: an AgentCli each, on top of shared/AgentBridge.
+  copilot.Tests/, kilo-code.Tests/  Their tests: the shared bridge tests plus each agent's own.
   error-lens/               ErrorLens.csproj: the Error Lens program.
   error-lens.Tests/         Its tests.
   api-client/               ApiClient.csproj: the API Client program (requests, collections, panels).

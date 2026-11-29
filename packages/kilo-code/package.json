@@ -1,0 +1,39 @@
+{
+  "publisher": "coder",
+  "name": "kilo-code",
+  "displayName": "Kilo Code for Coder",
+  "description": "Use the Kilo Code agent with Coder: chat with it in its own panel, or run it in a terminal. Hundreds of models through Kilo or your own provider; it reads your project, runs commands and edits files, and asks first.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["AI"],
+  "keywords": ["kilo", "kilo code", "kilocode", "ai", "agent"],
+  "coder": {
+    "program": {
+      "win-x64": "bin/coder-kilo-code.exe",
+      "win-arm64": "bin/coder-kilo-code.exe",
+      "linux-x64": "bin/coder-kilo-code",
+      "linux-arm64": "bin/coder-kilo-code",
+      "osx-x64": "bin/coder-kilo-code",
+      "osx-arm64": "bin/coder-kilo-code"
+    },
+    "views": [
+      { "id": "kilo-code.view", "title": "Kilo Code", "location": "secondarySidebar", "type": "agent", "agent": "kilo-code.agent", "command": "kilo-code.open" }
+    ],
+    "agents": [
+      { "id": "kilo-code.agent", "name": "Kilo Code", "args": ["--acp"] }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      { "command": "kilo-code.open", "title": "Open", "category": "Kilo Code" },
+      { "command": "kilo-code.openTerminal", "title": "Open in Terminal", "category": "Kilo Code" },
+      { "command": "kilo-code.signIn", "title": "Sign In", "category": "Kilo Code" },
+      { "command": "kilo-code.addSelection", "title": "Add Selection to Chat", "category": "Kilo Code" }
+    ]
+  }
+}
