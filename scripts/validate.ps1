@@ -82,7 +82,24 @@ function Test-Package($id, $entry, [string]$rid, [string]$download, [string]$sha
     $themes = @($pkg.contributes.themes | Where-Object { $_ })
     $snippets = @($pkg.contributes.snippets | Where-Object { $_ })
     $program = $pkg.coder.program
-    if ($themes.Count -eq 0 -and $snippets.Count -eq 0 -and $null -eq $program) { Problem $label 'contributes nothing Coder uses yet (contributes.themes, contributes.snippets or coder.program)' }
+    $servers = @($pkg.coder.languageServers | Where-Object { $_ })
+    if ($themes.Count -eq 0 -and $snippets.Count -eq 0 -and $null -eq $program -and $servers.Count -eq 0) { Problem $label 'contributes nothing Coder uses yet (contributes.themes, contributes.snippets, coder.program or coder.languageServers)' }
+
+    # A language server runs code too (Coder installs its npm packages and runs them with Node.js): only
+    # verified entries may bring one, every package at an exact version, and its script inside them.
+    foreach ($server in $servers) {
+      if (-not $entry.verified) { Problem $label 'only verified entries may include a language server' }
+      foreach ($field in 'name', 'script') { if ([string]::IsNullOrWhiteSpace($server.$field)) { Problem $label "a language server has no `"$field`"" } }
+      if (@($server.languages).Count -eq 0) { Problem $label "language server $($server.name) has no languages" }
+      if (@($server.npm).Count -eq 0) { Problem $label "language server $($server.name) has no npm packages" }
+      foreach ($npm in @($server.npm)) {
+        if ($npm -notmatch '^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*@\d+\.\d+\.\d+$') { Problem $label "npm package $npm must be name@x.y.z (an exact version)" }
+      }
+      if ("$($server.script)" -match '\.\.' -or "$($server.script)" -match '^[\\/]|^[A-Za-z]:') { Problem $label "language server script $($server.script) must be a path inside node_modules" }
+      elseif (@($server.npm | ForEach-Object { ($_ -replace '@\d+\.\d+\.\d+$', '') }) -notcontains (($server.script -split '/')[0..($(if ($server.script.StartsWith('@')) { 1 } else { 0 }))] -join '/')) {
+        Problem $label "language server script $($server.script) is not in one of its npm packages"
+      }
+    }
     foreach ($theme in $themes) {
       if (-not (& $has $theme.path)) { Problem $label "theme file $($theme.path) is not in the package" }
     }
@@ -132,6 +149,14 @@ try {
     if ($seen.ContainsKey($id)) { Problem $id 'listed twice' }
     $seen[$id] = $true
     if ($entry.version -notmatch '^\d+\.\d+\.\d+$') { Problem $id 'version must look like 1.2.3' }
+
+    # Coder shows the README on the extension's page before it is installed, from this address.
+    if ([string]::IsNullOrWhiteSpace($entry.readme)) { Problem $id 'missing "readme" (the https address of its README.md, shown before installing)' }
+    elseif ($entry.readme -notmatch '^https://') { Problem $id 'readme must be an https address' }
+    else {
+      try { Invoke-WebRequest -Uri $entry.readme -Method Head -UserAgent 'coder-registry-validate' -MaximumRedirection 5 -UseBasicParsing | Out-Null }
+      catch { Problem $id "readme can't be read: $($_.Exception.Message)" }
+    }
 
     $platforms = @(if ($entry.platforms) { $entry.platforms.PSObject.Properties })
     if ($platforms.Count -eq 0) {

@@ -40,8 +40,26 @@ uses:
   Coder's [`tools/registry/EXTENSION-API.md`](https://github.com/HamzaBaghdadi/Coder/blob/main/tools/registry/EXTENSION-API.md);
   [`packages/claude-code`](packages/claude-code) (with its source in [`programs/claude-code`](programs/claude-code))
   is a complete example.
+- **A language server** (`coder.languageServers`): an npm package (Node.js) Coder installs into the
+  extension's own folder on first use, and runs beside a file's main server in the projects it is for.
+  No program to build, one package for every platform. [`packages/angular`](packages/angular) is a
+  complete example:
 
-Next: language servers and icon themes, declared in the same `package.json`.
+  ```json
+  "coder": { "languageServers": [{
+    "name": "Angular Language Service", "languages": ["html", "typescript"],
+    "npm": ["@angular/language-server@21.2.26"], "script": "@angular/language-server/index.js",
+    "args": ["--stdio", "--tsProbeLocations", "${projectRoot},${serverHome}", "--ngProbeLocations", "${serverHome},${projectRoot}"],
+    "rootMarkers": ["angular.json", "nx.json"],
+    "activation": { "files": ["angular.json"], "dependencies": ["@angular/core"] }
+  }] }
+  ```
+
+  `${projectRoot}` and `${serverHome}` (the folder holding its `node_modules`) are filled in. npm
+  versions must be exact. A `server` folder in the package (with `node_modules`) is used instead of
+  installing. Like a program, it runs only after the user allows it, and only verified entries may bring one.
+
+Next: icon themes, declared in the same `package.json`.
 
 Coder downloads a package, checks it against the SHA-256 in the index, refuses anything over 64 MB or
 any file path that leaves the package, and unpacks it into its own extensions folder. Themes and
@@ -68,12 +86,14 @@ after each update), and only **verified** entries may include one.
      "version": "1.0.0",
      "download": "https://github.com/you/your-theme/releases/download/v1.0.0/your-name.your-theme-1.0.0.zip",
      "sha256": "the 64 hex characters pack.ps1 printed",
-     "icon": "https://raw.githubusercontent.com/you/your-theme/main/icon.png"
+     "icon": "https://raw.githubusercontent.com/you/your-theme/main/icon.png",
+     "readme": "https://raw.githubusercontent.com/you/your-theme/main/README.md"
    }
    ```
 
 5. **The check** (`scripts/validate.ps1`, run on every pull request) confirms the entry has every field,
-   the download works, the checksum matches, `package.json` agrees with the entry, and every theme file
+   the download works, the checksum matches, `package.json` agrees with the entry, the README (shown on
+   the extension's page before anyone installs it) can be read, and every theme file
    is in the package. Run it yourself first: `pwsh ./scripts/validate.ps1`.
 
 **Updating**: bump `version` in your `package.json`, rebuild the zip, attach it to a new release, then

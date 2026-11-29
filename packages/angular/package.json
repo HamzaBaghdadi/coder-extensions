@@ -1,0 +1,43 @@
+{
+  "publisher": "coder",
+  "name": "angular",
+  "displayName": "Angular for Coder",
+  "description": "Angular in Coder: completions, errors, hover, go to definition and rename inside templates (the Angular Language Service), plus 73 Angular snippets.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["Programming Languages", "Snippets"],
+  "keywords": ["angular", "templates", "language service", "snippets", "typescript", "html"],
+  "coder": {
+    "languageServers": [
+      {
+        "name": "Angular Language Service",
+        "languages": ["html", "typescript"],
+        "npm": ["@angular/language-server@21.2.26"],
+        "script": "@angular/language-server/index.js",
+        "args": [
+          "--stdio",
+          "--tsProbeLocations", "${projectRoot},${serverHome}",
+          "--ngProbeLocations", "${serverHome},${projectRoot}",
+          "--includeCompletionsWithSnippetText",
+          "--includeAutomaticOptionalChainCompletions"
+        ],
+        "rootMarkers": ["angular.json", "nx.json"],
+        "activation": {
+          "files": ["angular.json"],
+          "dependencies": ["@angular/core"]
+        }
+      }
+    ]
+  },
+  "contributes": {
+    "snippets": [
+      { "language": "typescript", "path": "./snippets/typescript.json" },
+      { "language": "html", "path": "./snippets/html.json" }
+    ]
+  }
+}
