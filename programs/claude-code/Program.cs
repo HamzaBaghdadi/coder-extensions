@@ -55,6 +55,7 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
 
     public const string OpenCommand = "claude-code.open";
     public const string AddSelectionCommand = "claude-code.addSelection";
+    public const string OpenTerminalCommand = "claude-code.openTerminal";
     private static readonly string Version = typeof(Integration).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "1.0.0";
 
     private readonly SelectionTracker _selection = new();
@@ -159,6 +160,13 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
         switch (command)
         {
             case OpenCommand:
+                if (!await ShowChatAsync(cancellationToken))
+                {
+                    await OpenTerminalAsync(cancellationToken); // a Coder before chat views: the tab is a terminal
+                }
+
+                break;
+            case OpenTerminalCommand:
                 await OpenTerminalAsync(cancellationToken);
                 break;
             case AddSelectionCommand:
@@ -249,14 +257,43 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
     private static string InstallHelp =>
         "Claude Code isn't installed yet. Run this in the terminal below to install it:\n\n    "
         + ClaudeCli.InstallCommand
-        + "\n\nThen press Ctrl+Escape to start Claude here, connected to Coder. More: https://claude.com/claude-code";
+        + "\n\nThen run \"Claude Code: Open in Terminal\" (Ctrl+Escape in a Coder before 0.7.0) to start Claude, connected to Coder. More: https://claude.com/claude-code";
 
-    /// <summary>Puts the selected lines into Claude's prompt as <c>@file#L3-9</c>.</summary>
+    /// <summary>
+    /// Shows the Claude Code tab, which Coder 0.7.0+ draws as its own chat (<c>"type": "agent"</c>). False on an
+    /// older Coder (no <c>view/show</c>), whose tab is a terminal this program opens.
+    /// </summary>
+    private async Task<bool> ShowChatAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await coder.RequestAsync("view/show", new JsonObject { ["view"] = ViewId }, cancellationToken);
+            return true;
+        }
+        catch (RpcException exception)
+        {
+            Log.Write($"Coder can't show the chat ({exception.Message}); opening the terminal instead.");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Puts the selected lines into Claude's prompt: as <c>@file#L3-9</c> in a <c>claude</c> connected from a
+    /// terminal, else as an attachment in the Claude Code chat (Coder 0.7.0+).
+    /// </summary>
     private async Task AddSelectionAsync(CancellationToken cancellationToken)
     {
         if (_server is null || _server.Clients.Count == 0)
         {
-            await ShowAsync("Claude Code isn't connected: open the Claude Code tab first (Ctrl+Escape).", cancellationToken);
+            try
+            {
+                await coder.RequestAsync("chat/addSelection", new JsonObject { ["view"] = ViewId }, cancellationToken);
+            }
+            catch (RpcException)
+            {
+                await ShowAsync("Claude Code isn't connected: open the Claude Code tab first (Ctrl+Escape).", cancellationToken);
+            }
+
             return;
         }
 

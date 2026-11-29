@@ -16,6 +16,7 @@ public sealed class AcpAgentTests : IAsyncDisposable
     private readonly JsonRpcPeer _agentSide;
     private readonly AcpAgent _agent;
     private readonly List<JsonObject> _updates = [];
+    private readonly List<JsonObject> _sessionUpdates = [];
     private readonly List<ClaudeLaunch> _launches = [];
     private readonly Channel<FakeClaude> _started = Channel.CreateUnbounded<FakeClaude>();
     private Func<JsonNode?, JsonNode?> _permission = _ => new JsonObject { ["outcome"] = new JsonObject { ["outcome"] = "selected", ["optionId"] = "allow" } };
@@ -35,9 +36,11 @@ public sealed class AcpAgentTests : IAsyncDisposable
         });
         _client.OnNotification("session/update", p =>
         {
+            var update = (JsonObject)p!["update"]!.DeepClone();
+            var aboutSession = update["sessionUpdate"]!.GetValue<string>() is "available_commands_update" or "usage_update" or "current_mode_update";
             lock (_updates)
             {
-                _updates.Add((JsonObject)p!["update"]!.DeepClone());
+                (aboutSession ? _sessionUpdates : _updates).Add(update); // the session's own updates apart from the turn's
             }
         });
         _client.OnRequest("session/request_permission", (p, _) => Task.FromResult(_permission(p)));
@@ -120,6 +123,81 @@ public sealed class AcpAgentTests : IAsyncDisposable
         again.Emit("""{"type":"result","subtype":"success","is_error":false,"session_id":"abc-123"}""");
         again.Finish();
         Assert.Equal("end_turn", (await next)!["stopReason"]!.GetValue<string>());
+    }
+
+    /// <summary>
+    /// A session's id is Claude's: its first turn runs with <c>--session-id</c>, so a client can continue it later
+    /// (even in a new process) with <c>session/load</c>, whose next turn resumes it.
+    /// </summary>
+    [Fact]
+    public async Task Sessions_can_be_loaded_again_and_resume_claudes_session()
+    {
+        var initialize = await _client.RequestAsync("initialize", new JsonObject { ["protocolVersion"] = 1 }, TestContext.Current.CancellationToken);
+        Assert.True(initialize!["agentCapabilities"]!["loadSession"]!.GetValue<bool>());
+
+        var session = await NewSessionAsync();
+        Assert.True(Guid.TryParse(session, out _));
+        var turn = PromptAsync(session, "Hello");
+        var claude = await NextClaudeAsync();
+        var first = _launches[0].Arguments.ToList();
+        Assert.Equal(session, first[first.IndexOf("--session-id") + 1]);
+        Assert.DoesNotContain("--resume", first);
+        claude.Emit($$"""{"type":"result","subtype":"success","is_error":false,"session_id":"{{session}}"}""");
+        claude.Finish();
+        await turn;
+
+        // Later (another Coder run): load it and go on.
+        var saved = Guid.NewGuid().ToString();
+        await _client.RequestAsync("session/load", new JsonObject { ["sessionId"] = saved, ["cwd"] = _work, ["mcpServers"] = new JsonArray() }, TestContext.Current.CancellationToken);
+        var next = PromptAsync(saved, "Still there?");
+        var again = await NextClaudeAsync();
+        var resumed = _launches[1].Arguments.ToList();
+        Assert.Equal(saved, resumed[resumed.IndexOf("--resume") + 1]);
+        Assert.DoesNotContain("--session-id", resumed);
+        again.Emit($$"""{"type":"result","subtype":"success","is_error":false,"session_id":"{{saved}}"}""");
+        again.Finish();
+        Assert.Equal("end_turn", (await next)!["stopReason"]!.GetValue<string>());
+
+        await Assert.ThrowsAsync<RpcException>(() => _client.RequestAsync("session/load", new JsonObject { ["sessionId"] = "nope", ["cwd"] = _work }, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>
+    /// A session offers Claude's modes and models (passed as --permission-mode and --model once picked), lists its
+    /// commands (a starting set at once, then what Claude itself lists, without terminal-only ones), and reports
+    /// after a turn how full the context is (the last request's tokens of the model's window) and the cost so far.
+    /// </summary>
+    [Fact]
+    public async Task Sessions_offer_modes_models_commands_and_report_usage()
+    {
+        var opened = await _client.RequestAsync("session/new", new JsonObject { ["cwd"] = _work, ["mcpServers"] = new JsonArray() }, TestContext.Current.CancellationToken);
+        var session = opened!["sessionId"]!.GetValue<string>();
+        Assert.Equal("default", opened["modes"]!["currentModeId"]!.GetValue<string>());
+        Assert.Contains("plan", opened["modes"]!["availableModes"]!.AsArray().Select(m => m!["id"]!.GetValue<string>()));
+        Assert.Contains("opus", opened["models"]!["availableModels"]!.AsArray().Select(m => m!["modelId"]!.GetValue<string>()));
+        await WaitUntilAsync(() => _sessionUpdates.Count > 0);
+        var starting = _sessionUpdates[0]["availableCommands"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).ToList();
+        Assert.Contains("compact", starting);
+
+        await _client.RequestAsync("session/set_mode", new JsonObject { ["sessionId"] = session, ["modeId"] = "acceptEdits" }, TestContext.Current.CancellationToken);
+        await _client.RequestAsync("session/set_model", new JsonObject { ["sessionId"] = session, ["modelId"] = "opus" }, TestContext.Current.CancellationToken);
+        await Assert.ThrowsAsync<RpcException>(() => _client.RequestAsync("session/set_model", new JsonObject { ["sessionId"] = session, ["modelId"] = "gpt" }, TestContext.Current.CancellationToken));
+
+        var turn = PromptAsync(session, "Hi");
+        var claude = await NextClaudeAsync();
+        var arguments = _launches[0].Arguments.ToList();
+        Assert.Equal("opus", arguments[arguments.IndexOf("--model") + 1]);
+        Assert.Equal("acceptEdits", arguments[arguments.IndexOf("--permission-mode") + 1]);
+        claude.Emit("""{"type":"system","subtype":"init","session_id":"s","slash_commands":["compact","my-skill","clear","doctor","__hidden"],"terminal_slash_commands":["doctor"]}""");
+        claude.Emit("""{"type":"assistant","parent_tool_use_id":null,"message":{"model":"claude-opus-5-5","content":[{"type":"text","text":"Hello"}],"usage":{"input_tokens":10,"cache_creation_input_tokens":1000,"cache_read_input_tokens":40000,"output_tokens":90}}}""");
+        claude.Emit("""{"type":"result","subtype":"success","is_error":false,"session_id":"s","total_cost_usd":0.25,"modelUsage":{"claude-opus-5-5":{"contextWindow":200000}}}""");
+        claude.Finish();
+        await turn;
+
+        await WaitUntilAsync(() => _sessionUpdates.Any(u => u["sessionUpdate"]!.GetValue<string>() == "usage_update"));
+        var commands = _sessionUpdates.Last(u => u["sessionUpdate"]!.GetValue<string>() == "available_commands_update");
+        Assert.Equal(["compact", "my-skill"], commands["availableCommands"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()));
+        var usage = _sessionUpdates.Single(u => u["sessionUpdate"]!.GetValue<string>() == "usage_update");
+        Assert.Equal((41100L, 200000L, 0.25m), (usage["used"]!.GetValue<long>(), usage["size"]!.GetValue<long>(), usage["cost"]!["amount"]!.GetValue<decimal>()));
     }
 
     [Fact]

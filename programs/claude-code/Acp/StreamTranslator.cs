@@ -22,6 +22,14 @@ public sealed class StreamTranslator(Action<JsonObject> update, string workingDi
     /// <summary>The final <c>result</c> event, once it arrived.</summary>
     public JsonObject? Result { get; private set; }
 
+    /// <summary>Claude's <c>init</c> event (its commands, model and mode), once it arrived.</summary>
+    public JsonObject? Init { get; private set; }
+
+    /// <summary>The last assistant message's usage and model (how full the context is).</summary>
+    public JsonObject? LastUsage { get; private set; }
+
+    public string? LastModel { get; private set; }
+
     /// <summary>The tool calls seen so far (id: name and input), for matching permission requests.</summary>
     public IReadOnlyDictionary<string, (string Name, JsonNode? Input)> Tools => _tools;
 
@@ -53,7 +61,16 @@ public sealed class StreamTranslator(Action<JsonObject> update, string workingDi
             case "stream_event":
                 OnStreamEvent(message["event"] as JsonObject);
                 break;
+            case "system" when message["subtype"]?.GetValue<string>() == "init":
+                Init = message;
+                break;
             case "assistant":
+                if (message["parent_tool_use_id"] is null) // the main conversation's, not a subagent's
+                {
+                    LastUsage = message["message"]?["usage"] as JsonObject ?? LastUsage;
+                    LastModel = message["message"]?["model"]?.GetValue<string>() ?? LastModel;
+                }
+
                 OnAssistant(message["message"]?["content"] as JsonArray);
                 break;
             case "user":

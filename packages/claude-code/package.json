@@ -2,8 +2,8 @@
   "publisher": "coder",
   "name": "claude-code",
   "displayName": "Claude Code for Coder",
-  "description": "Use Claude Code with Coder: it sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
-  "version": "1.1.0",
+  "description": "Use Claude Code with Coder: chat with it in its own panel, or run it in a terminal. It sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
+  "version": "1.2.0",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {
@@ -22,7 +22,7 @@
       "osx-arm64": "bin/claude-code"
     },
     "views": [
-      { "id": "claude-code.view", "title": "Claude Code", "location": "secondarySidebar", "command": "claude-code.open" }
+      { "id": "claude-code.view", "title": "Claude Code", "location": "secondarySidebar", "type": "agent", "agent": "claude-code.agent", "command": "claude-code.open" }
     ],
     "agents": [
       { "id": "claude-code.agent", "name": "Claude Code", "args": ["--acp"] }
@@ -31,6 +31,7 @@
   "contributes": {
     "commands": [
       { "command": "claude-code.open", "title": "Open", "category": "Claude Code" },
+      { "command": "claude-code.openTerminal", "title": "Open in Terminal", "category": "Claude Code" },
       { "command": "claude-code.addSelection", "title": "Add Selection to Prompt", "category": "Claude Code" }
     ],
     "keybindings": [

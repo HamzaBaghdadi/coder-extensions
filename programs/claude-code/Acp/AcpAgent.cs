@@ -46,7 +46,7 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
             ["protocolVersion"] = 1,
             ["agentCapabilities"] = new JsonObject
             {
-                ["loadSession"] = false,
+                ["loadSession"] = true,
                 ["promptCapabilities"] = new JsonObject { ["image"] = true, ["audio"] = false, ["embeddedContext"] = false },
             },
             ["agentInfo"] = new JsonObject { ["name"] = "claude-code", ["title"] = "Claude Code", ["version"] = Version },
@@ -57,13 +57,61 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
             var cwd = p?["cwd"]?.GetValue<string>() is { Length: > 0 } folder && Path.IsPathRooted(folder)
                 ? folder
                 : throw new RpcException(RpcException.InvalidParams, "session/new needs an absolute \"cwd\".");
-            var session = new Session($"claude-{Guid.NewGuid():N}", cwd);
+            // The ACP session id is Claude's own session id (its first turn runs with --session-id), so a client
+            // can continue it later with session/load, even after Coder restarts.
+            var session = new Session(Guid.NewGuid().ToString(), cwd);
             lock (_sessions)
             {
                 _sessions[session.Id] = session;
             }
 
-            return Task.FromResult<JsonNode?>(new JsonObject { ["sessionId"] = session.Id });
+            AnnounceCommands(session);
+            return Task.FromResult<JsonNode?>(new JsonObject
+            {
+                ["sessionId"] = session.Id,
+                ["modes"] = ClaudeOptions.ModesJson(session.Mode),
+                ["models"] = ClaudeOptions.ModelsJson(session.Model),
+            });
+        });
+        client.OnRequest("session/load", (p, token) =>
+        {
+            var id = p?["sessionId"]?.GetValue<string>() is { } given && Guid.TryParse(given, out _)
+                ? given
+                : throw new RpcException(RpcException.InvalidParams, "session/load needs a session id from session/new.");
+            var cwd = p?["cwd"]?.GetValue<string>() is { Length: > 0 } folder && Path.IsPathRooted(folder)
+                ? folder
+                : throw new RpcException(RpcException.InvalidParams, "session/load needs an absolute \"cwd\".");
+            Session session;
+            lock (_sessions)
+            {
+                if (!_sessions.TryGetValue(id, out session!))
+                {
+                    session = new Session(id, cwd) { ClaudeSessionId = id }; // the next turn resumes it
+                    _sessions[id] = session;
+                }
+            }
+
+            // No replay: Claude keeps the transcript, and Coder shows the chat it saved.
+            AnnounceCommands(session);
+            return Task.FromResult<JsonNode?>(new JsonObject
+            {
+                ["modes"] = ClaudeOptions.ModesJson(session.Mode),
+                ["models"] = ClaudeOptions.ModelsJson(session.Model),
+            });
+        });
+        client.OnRequest("session/set_mode", (p, token) =>
+        {
+            var session = Find(p);
+            var mode = p?["modeId"]?.GetValue<string>();
+            session.Mode = ClaudeOptions.Modes.Any(m => m.Id == mode) ? mode! : throw new RpcException(RpcException.InvalidParams, $"Unknown mode {mode}.");
+            return Task.FromResult<JsonNode?>(new JsonObject());
+        });
+        client.OnRequest("session/set_model", (p, token) =>
+        {
+            var session = Find(p);
+            var model = p?["modelId"]?.GetValue<string>();
+            session.Model = ClaudeOptions.Models.Any(m => m.Id == model) ? model! : throw new RpcException(RpcException.InvalidParams, $"Unknown model {model}.");
+            return Task.FromResult<JsonNode?>(new JsonObject());
         });
         client.OnRequest("session/prompt", async (p, token) => await PromptAsync(Find(p), p?["prompt"] as JsonArray ?? [], token));
         client.OnNotification("session/cancel", p =>
@@ -95,7 +143,7 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
     private async Task<JsonNode?> PromptAsync(Session session, JsonArray prompt, CancellationToken cancellationToken)
     {
         var claude = findClaude() ?? throw new RpcException(RpcException.InternalError,
-            "Claude Code isn't installed. Open the Claude Code tab (Ctrl+Escape) and choose Install, then send your message again.");
+            "Claude Code isn't installed. Run \"Claude Code: Open in Terminal\" from the command palette (Ctrl+Shift+P) and choose Install, then send your message again.");
         session.Permissions ??= new PermissionServer((arguments, token) => ApproveAsync(session, arguments, token));
         var (program, prefix) = ClaudeCli.Launch(claude);
         List<string> arguments =
@@ -107,6 +155,20 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
         if (session.ClaudeSessionId is { } resume)
         {
             arguments.AddRange(["--resume", resume]);
+        }
+        else if (Guid.TryParse(session.Id, out _))
+        {
+            arguments.AddRange(["--session-id", session.Id]); // Claude's session takes the ACP session's id
+        }
+
+        if (session.Model != ClaudeOptions.Default)
+        {
+            arguments.AddRange(["--model", session.Model]);
+        }
+
+        if (session.Mode != ClaudeOptions.Default)
+        {
+            arguments.AddRange(["--permission-mode", session.Mode]);
         }
 
         var translator = new StreamTranslator(update => _ = client.Notify("session/update", new JsonObject { ["sessionId"] = session.Id, ["update"] = update }), session.WorkingDirectory);
@@ -135,6 +197,7 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
         {
             session.ClaudeSessionId = translator.SessionId ?? session.ClaudeSessionId; // the next turn resumes it, even after Stop
             session.End();
+            await ReportAfterTurnAsync(session, translator);
         }
 
         if (session.TakeCancelled())
@@ -143,6 +206,88 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
         }
 
         return new JsonObject { ["stopReason"] = StopReason(translator.Result, process.ErrorOutput) };
+    }
+
+    private IReadOnlyCollection<string>? _listedCommands;
+    private IReadOnlyCollection<string>? _terminalCommands;
+
+    /// <summary>
+    /// Tells the client the commands it can offer, a moment after the session opens (after its answer): those
+    /// Claude listed in its last turn, or before any turn a few that always work and the command and skill files.
+    /// </summary>
+    private void AnnounceCommands(Session session) => _ = Task.Run(async () =>
+    {
+        await Task.Delay(50);
+        await NotifyCommandsAsync(session);
+    });
+
+    private Task NotifyCommandsAsync(Session session) =>
+        client.Notify("session/update", new JsonObject
+        {
+            ["sessionId"] = session.Id,
+            ["update"] = new JsonObject
+            {
+                ["sessionUpdate"] = "available_commands_update",
+                ["availableCommands"] = ClaudeOptions.Commands(_listedCommands, _terminalCommands, session.WorkingDirectory),
+            },
+        });
+
+    /// <summary>After a turn: Claude's commands when they changed, how full the context is and the cost so far, and the mode after a plan.</summary>
+    private async Task ReportAfterTurnAsync(Session session, StreamTranslator translator)
+    {
+        static List<string>? Names(JsonNode? list) => list is JsonArray array
+            ? [.. array.Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>()]
+            : null;
+
+        try
+        {
+            if (Names(translator.Init?["slash_commands"]) is { Count: > 0 } listed && (_listedCommands is null || !listed.SequenceEqual(_listedCommands)))
+            {
+                _listedCommands = listed;
+                _terminalCommands = Names(translator.Init?["terminal_slash_commands"]);
+                await NotifyCommandsAsync(session);
+            }
+
+            if (translator.Result?["total_cost_usd"] is JsonValue cost && cost.TryGetValue<decimal>(out var amount))
+            {
+                session.Cost += amount;
+            }
+
+            if (ClaudeOptions.Usage(translator.LastUsage, translator.LastModel, translator.Result) is var (used, size))
+            {
+                await client.Notify("session/update", new JsonObject
+                {
+                    ["sessionId"] = session.Id,
+                    ["update"] = new JsonObject
+                    {
+                        ["sessionUpdate"] = "usage_update",
+                        ["used"] = used,
+                        ["size"] = size,
+                        ["cost"] = new JsonObject { ["amount"] = session.Cost, ["currency"] = "USD" },
+                    },
+                });
+            }
+        }
+        catch (Exception exception) when (exception is IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            Log.Write($"Couldn't report after the turn: {exception.Message}");
+        }
+    }
+
+    /// <summary>The plan was approved: the session leaves plan mode, so Claude can carry it out.</summary>
+    private async Task LeavePlanModeAsync(Session session)
+    {
+        if (session.Mode != "plan")
+        {
+            return;
+        }
+
+        session.Mode = ClaudeOptions.Default;
+        await client.Notify("session/update", new JsonObject
+        {
+            ["sessionId"] = session.Id,
+            ["update"] = new JsonObject { ["sessionUpdate"] = "current_mode_update", ["currentModeId"] = session.Mode },
+        });
     }
 
     /// <summary>The ACP stop reason for Claude's result; a failed run is an error with Claude's own words.</summary>
@@ -176,7 +321,7 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
         var signIn = message.Contains("log in", StringComparison.OrdinalIgnoreCase) || message.Contains("logged in", StringComparison.OrdinalIgnoreCase)
                      || message.Contains("/login", StringComparison.OrdinalIgnoreCase) || message.Contains("authenticate", StringComparison.OrdinalIgnoreCase);
         return signIn
-            ? new RpcException(AuthRequired, $"{message} Run \"claude\" once in a terminal (or open the Claude Code tab) to sign in.")
+            ? new RpcException(AuthRequired, $"{message} Run \"Claude Code: Open in Terminal\" (or \"claude\" in any terminal) once to sign in.")
             : new RpcException(RpcException.InternalError, message);
     }
 
@@ -241,8 +386,10 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
         {
             case "always":
                 session.AlwaysAllowed.Add(name);
+                await LeaveAfterPlanAsync(name, session);
                 return allow;
             case "allow":
+                await LeaveAfterPlanAsync(name, session);
                 return allow;
             default:
                 return Deny("The user rejected this in Coder.");
@@ -250,6 +397,9 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
     }
 
     private static JsonObject Deny(string message) => new() { ["behavior"] = "deny", ["message"] = message };
+
+    /// <summary>An approved plan (<c>ExitPlanMode</c>) ends plan mode.</summary>
+    private Task LeaveAfterPlanAsync(string tool, Session session) => tool == "ExitPlanMode" ? LeavePlanModeAsync(session) : Task.CompletedTask;
 
     /// <summary>The prompt as Claude's stream-json user message: text, and images as base64 blocks.</summary>
     internal static JsonObject UserMessage(JsonArray prompt)
@@ -304,6 +454,14 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
         public string WorkingDirectory { get; } = workingDirectory;
 
         public string? ClaudeSessionId { get; set; }
+
+        /// <summary>The permission mode and model each turn runs with (<see cref="ClaudeOptions"/>).</summary>
+        public string Mode { get; set; } = ClaudeOptions.Default;
+
+        public string Model { get; set; } = ClaudeOptions.Default;
+
+        /// <summary>What the session's turns cost so far, in US dollars.</summary>
+        public decimal Cost { get; set; }
 
         public HashSet<string> AlwaysAllowed { get; } = new(StringComparer.Ordinal);
 
