@@ -33,6 +33,24 @@
     },
     {
       "publisher": "coder",
+      "name": "codex",
+      "displayName": "Codex for Coder",
+      "description": "Use OpenAI's Codex with Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first, with each change shown as a diff.",
+      "version": "1.0.0",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/codex/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/codex/README.md",
+      "downloads": 0,
+      "verified": true,
+      "program": true,
+      "platforms": {
+        "win-x64": {
+          "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.codex-1.0.0/coder.codex-1.0.0-win-x64.zip",
+          "sha256": "CFC08C4A70AC7D16FADF40983B8C65BC34DA7C08143CB4AD4B1A917E76EAB18B"
+        }
+      }
+    },
+    {
+      "publisher": "coder",
       "name": "error-lens",
       "displayName": "Error Lens",
       "description": "See errors and warnings where they happen: each line's problem is shown at its end, colored by severity, as you type.",
