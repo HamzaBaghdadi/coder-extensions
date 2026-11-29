@@ -1,0 +1,35 @@
+{
+  "publisher": "coder",
+  "name": "react-native-snippets",
+  "displayName": "React Native Snippets",
+  "description": "29 React Native snippets: components with StyleSheet styles, View, Text, Pressable, FlatList, TextInput, Modal, Platform and Alert, plus Expo Router layouts and screens.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": [
+    "Snippets"
+  ],
+  "keywords": [
+    "react native",
+    "react-native",
+    "expo",
+    "expo router",
+    "snippets"
+  ],
+  "contributes": {
+    "snippets": [
+      {
+        "language": "typescriptreact",
+        "path": "./snippets/typescriptreact.json"
+      },
+      {
+        "language": "javascriptreact",
+        "path": "./snippets/javascriptreact.json"
+      }
+    ]
+  }
+}

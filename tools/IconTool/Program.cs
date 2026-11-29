@@ -42,7 +42,8 @@ internal sealed record IconSet(List<IconSpec> Icons);
 
 /// <param name="ViewBox">x, y, width, height of the artwork's coordinate space.</param>
 /// <param name="Style">"fill" (a solid logo) or "stroke" (an outline icon drawn with <paramref name="StrokeWidth"/>).</param>
-internal sealed record IconSpec(string Name, string Source, double[] ViewBox, string Style, List<string> Paths, bool EvenOdd = false, double StrokeWidth = 2);
+/// <param name="Transforms">Optional, one per path: a matrix ("m11,m12,m21,m22,dx,dy") placing that path in the view box, or null to leave it.</param>
+internal sealed record IconSpec(string Name, string Source, double[] ViewBox, string Style, List<string> Paths, bool EvenOdd = false, double StrokeWidth = 2, List<string?>? Transforms = null);
 
 /// <summary>The look shared by every icon: a soft black rounded tile with a hairline edge, the logo in off-white.</summary>
 internal static class Tile
@@ -70,9 +71,14 @@ internal static class Tile
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(offsetX, offsetY)))
         {
             var ink = new SolidColorBrush(Ink);
-            foreach (var data in icon.Paths)
+            for (var i = 0; i < icon.Paths.Count; i++)
             {
-                var geometry = Geometry.Parse((icon.EvenOdd ? "F0 " : "F1 ") + data);
+                var geometry = Geometry.Parse((icon.EvenOdd ? "F0 " : "F1 ") + icon.Paths[i]);
+                if (icon.Transforms?.ElementAtOrDefault(i) is { Length: > 0 } transform)
+                {
+                    geometry.Transform = new MatrixTransform(Matrix.Parse(transform));
+                }
+
                 if (icon.Style == "stroke")
                 {
                     context.DrawGeometry(null, new Pen(ink, icon.StrokeWidth, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geometry);

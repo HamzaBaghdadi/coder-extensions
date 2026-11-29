@@ -1,0 +1,388 @@
+{
+  "Page": {
+    "prefix": "npage",
+    "body": [
+      "export default function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}() {",
+      "\treturn (",
+      "\t\t<main>",
+      "\t\t\t$0",
+      "\t\t</main>",
+      "\t);",
+      "}"
+    ],
+    "description": "page.tsx: a page component"
+  },
+  "Page with params": {
+    "prefix": "npagep",
+    "body": [
+      "export default async function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}({ params, searchParams }) {",
+      "\tconst { ${2:slug} } = await params;",
+      "",
+      "\treturn (",
+      "\t\t<main>",
+      "\t\t\t$0",
+      "\t\t</main>",
+      "\t);",
+      "}"
+    ],
+    "description": "page.tsx for a dynamic route: awaits params and searchParams"
+  },
+  "Layout": {
+    "prefix": "nlayout",
+    "body": [
+      "export default function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}({ children }) {",
+      "\treturn <${2:section}>{children}</$2>;",
+      "}"
+    ],
+    "description": "layout.tsx: a nested layout around its children"
+  },
+  "Root layout": {
+    "prefix": "nrootlayout",
+    "body": [
+      "import \"./globals.css\";",
+      "",
+      "export const metadata = {",
+      "\ttitle: \"${1:My App}\",",
+      "\tdescription: \"${2}\",",
+      "};",
+      "",
+      "export default function RootLayout({ children }) {",
+      "\treturn (",
+      "\t\t<html lang=\"${3:en}\">",
+      "\t\t\t<body>{children}</body>",
+      "\t\t</html>",
+      "\t);",
+      "}"
+    ],
+    "description": "app/layout.tsx: <html> and <body>, with metadata"
+  },
+  "Loading UI": {
+    "prefix": "nloading",
+    "body": [
+      "export default function Loading() {",
+      "\treturn ${1:<p>Loading...</p>};",
+      "}"
+    ],
+    "description": "loading.tsx: shown while the segment loads"
+  },
+  "Error UI": {
+    "prefix": "nerror",
+    "body": [
+      "\"use client\";",
+      "",
+      "import { useEffect } from \"react\";",
+      "",
+      "export default function Error({ error, reset }) {",
+      "\tuseEffect(() => {",
+      "\t\t${1:console.error(error);}",
+      "\t}, [error]);",
+      "",
+      "\treturn (",
+      "\t\t<div>",
+      "\t\t\t<h2>${2:Something went wrong!}</h2>",
+      "\t\t\t<button onClick={() => reset()}>${3:Try again}</button>",
+      "\t\t</div>",
+      "\t);",
+      "}"
+    ],
+    "description": "error.tsx: a client component that catches the segment's errors"
+  },
+  "Global error UI": {
+    "prefix": "nglobalerror",
+    "body": [
+      "\"use client\";",
+      "",
+      "export default function GlobalError({ error, reset }) {",
+      "\treturn (",
+      "\t\t<html>",
+      "\t\t\t<body>",
+      "\t\t\t\t<h2>${1:Something went wrong!}</h2>",
+      "\t\t\t\t<button onClick={() => reset()}>${2:Try again}</button>",
+      "\t\t\t</body>",
+      "\t\t</html>",
+      "\t);",
+      "}"
+    ],
+    "description": "app/global-error.tsx: replaces the root layout when it fails"
+  },
+  "Not found UI": {
+    "prefix": "nnotfound",
+    "body": [
+      "import Link from \"next/link\";",
+      "",
+      "export default function NotFound() {",
+      "\treturn (",
+      "\t\t<div>",
+      "\t\t\t<h2>${1:Not Found}</h2>",
+      "\t\t\t<p>${2:Could not find the requested page.}</p>",
+      "\t\t\t<Link href=\"/\">${3:Return home}</Link>",
+      "\t\t</div>",
+      "\t);",
+      "}"
+    ],
+    "description": "not-found.tsx: shown for notFound() and unknown routes"
+  },
+  "Route handler": {
+    "prefix": "nroute",
+    "body": [
+      "export async function ${1|GET,POST,PUT,PATCH,DELETE|}(request) {",
+      "\t$0",
+      "\treturn Response.json({ ${2} });",
+      "}"
+    ],
+    "description": "route.ts: a GET, POST, PUT, PATCH or DELETE handler"
+  },
+  "Route handler with params": {
+    "prefix": "nroutep",
+    "body": [
+      "export async function ${1|GET,POST,PUT,PATCH,DELETE|}(request, { params }) {",
+      "\tconst { ${2:id} } = await params;",
+      "\t$0",
+      "\treturn Response.json({ $2 });",
+      "}"
+    ],
+    "description": "route.ts for a dynamic route: awaits params"
+  },
+  "Server action": {
+    "prefix": "nsa",
+    "body": [
+      "\"use server\";",
+      "",
+      "export async function ${1:action}(formData) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "A \"use server\" file with an action that takes form data"
+  },
+  "use client": {
+    "prefix": "nuc",
+    "body": [
+      "\"use client\";",
+      "",
+      "$0"
+    ],
+    "description": "\"use client\" directive"
+  },
+  "use server": {
+    "prefix": "nus",
+    "body": [
+      "\"use server\";",
+      "",
+      "$0"
+    ],
+    "description": "\"use server\" directive"
+  },
+  "use cache": {
+    "prefix": "nucache",
+    "body": [
+      "\"use cache\";"
+    ],
+    "description": "\"use cache\" directive (Cache Components)"
+  },
+  "Metadata": {
+    "prefix": "nmeta",
+    "body": [
+      "export const metadata = {",
+      "\ttitle: \"${1}\",",
+      "\tdescription: \"${2}\",",
+      "};"
+    ],
+    "description": "export const metadata"
+  },
+  "generateMetadata": {
+    "prefix": "ngmeta",
+    "body": [
+      "export async function generateMetadata({ params }) {",
+      "\tconst { ${1:slug} } = await params;",
+      "",
+      "\treturn {",
+      "\t\ttitle: ${2:\"Title\"},",
+      "\t};",
+      "}"
+    ],
+    "description": "Metadata that depends on the route params"
+  },
+  "generateStaticParams": {
+    "prefix": "ngsp",
+    "body": [
+      "export async function generateStaticParams() {",
+      "\t${1:const items = await getItems();}",
+      "",
+      "\treturn ${2:items}.map((${3:item}) => ({",
+      "\t\t${4:slug}: $3.${5:slug},",
+      "\t}));",
+      "}"
+    ],
+    "description": "The params to prerender a dynamic route with"
+  },
+  "Viewport": {
+    "prefix": "nviewport",
+    "body": [
+      "export const viewport = {",
+      "\tthemeColor: \"${1:#000000}\",",
+      "};"
+    ],
+    "description": "export const viewport"
+  },
+  "Proxy": {
+    "prefix": "nproxy",
+    "body": [
+      "import { NextResponse } from \"next/server\";",
+      "",
+      "export function proxy(request) {",
+      "\t$0",
+      "\treturn NextResponse.next();",
+      "}",
+      "",
+      "export const config = {",
+      "\tmatcher: [\"${1:/((?!api|_next/static|_next/image|favicon.ico).*)}\"],",
+      "};"
+    ],
+    "description": "proxy.ts (Next.js 16, formerly middleware.ts)"
+  },
+  "Middleware": {
+    "prefix": "nmiddleware",
+    "body": [
+      "import { NextResponse } from \"next/server\";",
+      "",
+      "export function middleware(request) {",
+      "\t$0",
+      "\treturn NextResponse.next();",
+      "}",
+      "",
+      "export const config = {",
+      "\tmatcher: [\"${1:/((?!api|_next/static|_next/image|favicon.ico).*)}\"],",
+      "};"
+    ],
+    "description": "middleware.ts (Next.js 15 and earlier)"
+  },
+  "next.config": {
+    "prefix": "nconfig",
+    "body": [
+      "/** @type {import(\"next\").NextConfig} */",
+      "const nextConfig = {",
+      "\t$0",
+      "};",
+      "",
+      "export default nextConfig;"
+    ],
+    "description": "next.config.ts / next.config.mjs"
+  },
+  "Route segment: dynamic": {
+    "prefix": "ndynamic",
+    "body": [
+      "export const dynamic = \"${1|force-dynamic,auto,error,force-static|}\";"
+    ],
+    "description": "export const dynamic = \"force-dynamic\""
+  },
+  "Route segment: revalidate": {
+    "prefix": "nrevalidateall",
+    "body": [
+      "export const revalidate = ${1:60};"
+    ],
+    "description": "export const revalidate = 60"
+  },
+  "revalidatePath": {
+    "prefix": "nrevalidate",
+    "body": [
+      "revalidatePath(\"${1:/}\");"
+    ],
+    "description": "revalidatePath(\"/\") (from next/cache)"
+  },
+  "revalidateTag": {
+    "prefix": "nrevalidatetag",
+    "body": [
+      "revalidateTag(\"${1:tag}\", \"${2:max}\");"
+    ],
+    "description": "revalidateTag(\"tag\", \"max\") (from next/cache)"
+  },
+  "redirect": {
+    "prefix": "nredirect",
+    "body": [
+      "redirect(\"${1:/}\");"
+    ],
+    "description": "redirect(\"/\") (from next/navigation)"
+  },
+  "notFound": {
+    "prefix": "nnf",
+    "body": [
+      "notFound();"
+    ],
+    "description": "notFound() (from next/navigation)"
+  },
+  "cookies": {
+    "prefix": "ncookies",
+    "body": [
+      "const ${1:cookieStore} = await cookies();"
+    ],
+    "description": "const cookieStore = await cookies() (from next/headers)"
+  },
+  "headers": {
+    "prefix": "nheaders",
+    "body": [
+      "const ${1:headersList} = await headers();"
+    ],
+    "description": "const headersList = await headers() (from next/headers)"
+  },
+  "useRouter": {
+    "prefix": "nrouter",
+    "body": [
+      "const ${1:router} = useRouter();"
+    ],
+    "description": "const router = useRouter() (from next/navigation)"
+  },
+  "usePathname": {
+    "prefix": "npathname",
+    "body": [
+      "const ${1:pathname} = usePathname();"
+    ],
+    "description": "const pathname = usePathname() (from next/navigation)"
+  },
+  "useSearchParams": {
+    "prefix": "nsearchparams",
+    "body": [
+      "const ${1:searchParams} = useSearchParams();"
+    ],
+    "description": "const searchParams = useSearchParams() (from next/navigation)"
+  },
+  "useParams": {
+    "prefix": "nparams",
+    "body": [
+      "const { ${1:slug} } = useParams();"
+    ],
+    "description": "const { slug } = useParams() (from next/navigation)"
+  },
+  "Image": {
+    "prefix": "nimg",
+    "body": [
+      "<Image src=\"${1:/image.png}\" alt=\"${2}\" width={${3:500}} height={${4:300}} />"
+    ],
+    "description": "<Image /> (import Image from \"next/image\")"
+  },
+  "Link": {
+    "prefix": "nlink",
+    "body": [
+      "<Link href=\"${1:/}\">${2}</Link>"
+    ],
+    "description": "<Link href=\"/\"> (import Link from \"next/link\")"
+  },
+  "Font": {
+    "prefix": "nfont",
+    "body": [
+      "import { ${1:Inter} } from \"next/font/google\";",
+      "",
+      "const ${2:inter} = $1({ subsets: [\"latin\"] });"
+    ],
+    "description": "A Google font from next/font"
+  },
+  "Form with a server action": {
+    "prefix": "nform",
+    "body": [
+      "<form action={${1:action}}>",
+      "\t$0",
+      "\t<button type=\"submit\">${2:Submit}</button>",
+      "</form>"
+    ],
+    "description": "<form action={action}>"
+  }
+}

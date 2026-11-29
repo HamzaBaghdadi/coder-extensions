@@ -19,6 +19,7 @@ Themes and snippets only need PowerShell. The .NET SDK is only needed for extens
 index.json                  The registry. Coder reads this file; every entry points to a package.
 packages/                   The source of each package: package.json plus the files it lists.
   csharp-snippets/          A snippets extension (no program).
+  react-snippets/           Snippets for React; nextjs-snippets/ and react-native-snippets/ alongside it.
   claude-code/              An extension with a program (the program is added at build time).
   codex/                    OpenAI Codex: a chat tab and a terminal, like Claude Code.
   copilot/                  GitHub Copilot: its CLI's own ACP agent in a chat tab, and a terminal.

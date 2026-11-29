@@ -1,0 +1,313 @@
+{
+  "Component": {
+    "prefix": "rnc",
+    "body": [
+      "import { StyleSheet, Text, View } from \"react-native\";",
+      "",
+      "export default function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}() {",
+      "\treturn (",
+      "\t\t<View style={styles.container}>",
+      "\t\t\t<Text>$0</Text>",
+      "\t\t</View>",
+      "\t);",
+      "}",
+      "",
+      "const styles = StyleSheet.create({",
+      "\tcontainer: {",
+      "\t\tflex: 1,",
+      "\t\talignItems: \"center\",",
+      "\t\tjustifyContent: \"center\",",
+      "\t},",
+      "});"
+    ],
+    "description": "Component with a View, a Text and StyleSheet styles"
+  },
+  "Component with props": {
+    "prefix": "rncp",
+    "body": [
+      "import { StyleSheet, Text, View } from \"react-native\";",
+      "",
+      "export default function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}({ $2 }) {",
+      "\treturn (",
+      "\t\t<View style={styles.container}>",
+      "\t\t\t<Text>$0</Text>",
+      "\t\t</View>",
+      "\t);",
+      "}",
+      "",
+      "const styles = StyleSheet.create({",
+      "\tcontainer: {",
+      "\t\tflex: 1,",
+      "\t\talignItems: \"center\",",
+      "\t\tjustifyContent: \"center\",",
+      "\t},",
+      "});"
+    ],
+    "description": "Component with a props type and StyleSheet styles"
+  },
+  "StyleSheet": {
+    "prefix": "rnss",
+    "body": [
+      "const styles = StyleSheet.create({",
+      "\t${1:container}: {",
+      "\t\t$0",
+      "\t},",
+      "});"
+    ],
+    "description": "const styles = StyleSheet.create({...})"
+  },
+  "Import from react-native": {
+    "prefix": "rnimp",
+    "body": [
+      "import { ${1:View, Text} } from \"react-native\";"
+    ],
+    "description": "import { View, Text } from \"react-native\""
+  },
+  "View": {
+    "prefix": "rnv",
+    "body": [
+      "<View style={${1:styles.container}}>",
+      "\t$0",
+      "</View>"
+    ],
+    "description": "<View style={...}>"
+  },
+  "Text": {
+    "prefix": "rnt",
+    "body": [
+      "<Text style={${1:styles.text}}>$0</Text>"
+    ],
+    "description": "<Text style={...}>"
+  },
+  "Pressable": {
+    "prefix": "rnp",
+    "body": [
+      "<Pressable onPress={${1:handlePress}} style={${2:styles.button}}>",
+      "\t$0",
+      "</Pressable>"
+    ],
+    "description": "<Pressable onPress={...}>"
+  },
+  "TouchableOpacity": {
+    "prefix": "rnto",
+    "body": [
+      "<TouchableOpacity onPress={${1:handlePress}} style={${2:styles.button}}>",
+      "\t$0",
+      "</TouchableOpacity>"
+    ],
+    "description": "<TouchableOpacity onPress={...}>"
+  },
+  "FlatList": {
+    "prefix": "rnfl",
+    "body": [
+      "<FlatList",
+      "\tdata={${1:items}}",
+      "\tkeyExtractor={(${2:item}) => $2.${3:id}}",
+      "\trenderItem={({ item }) => (",
+      "\t\t<Text>{item.${4:name}}</Text>",
+      "\t)}",
+      "/>"
+    ],
+    "description": "<FlatList data keyExtractor renderItem />"
+  },
+  "SectionList": {
+    "prefix": "rnsl",
+    "body": [
+      "<SectionList",
+      "\tsections={${1:sections}}",
+      "\tkeyExtractor={(${2:item}) => $2.${3:id}}",
+      "\trenderItem={({ item }) => (",
+      "\t\t<Text>{item.${4:name}}</Text>",
+      "\t)}",
+      "\trenderSectionHeader={({ section }) => (",
+      "\t\t<Text>{section.${5:title}}</Text>",
+      "\t)}",
+      "/>"
+    ],
+    "description": "<SectionList sections renderItem renderSectionHeader />"
+  },
+  "ScrollView": {
+    "prefix": "rnsv",
+    "body": [
+      "<ScrollView contentContainerStyle={${1:styles.content}}>",
+      "\t$0",
+      "</ScrollView>"
+    ],
+    "description": "<ScrollView>"
+  },
+  "TextInput": {
+    "prefix": "rnti",
+    "body": [
+      "<TextInput",
+      "\tvalue={${1:text}}",
+      "\tonChangeText={${2:setText}}",
+      "\tplaceholder=\"${3:Type here}\"",
+      "\tstyle={${4:styles.input}}",
+      "/>"
+    ],
+    "description": "A controlled <TextInput />"
+  },
+  "Image from a file": {
+    "prefix": "rnimg",
+    "body": [
+      "<Image source={require(\"${1:./assets/image.png}\")} style={${2:styles.image}} />"
+    ],
+    "description": "<Image source={require(\"./image.png\")} />"
+  },
+  "Image from a URL": {
+    "prefix": "rnimgu",
+    "body": [
+      "<Image source={{ uri: \"${1:https://}\" }} style={${2:styles.image}} />"
+    ],
+    "description": "<Image source={{ uri }} />"
+  },
+  "SafeAreaView": {
+    "prefix": "rnsav",
+    "body": [
+      "<SafeAreaView style={${1:styles.container}}>",
+      "\t$0",
+      "</SafeAreaView>"
+    ],
+    "description": "<SafeAreaView> (from react-native-safe-area-context)"
+  },
+  "KeyboardAvoidingView": {
+    "prefix": "rnkav",
+    "body": [
+      "<KeyboardAvoidingView",
+      "\tbehavior={Platform.OS === \"ios\" ? \"padding\" : \"height\"}",
+      "\tstyle={${1:styles.container}}",
+      ">",
+      "\t$0",
+      "</KeyboardAvoidingView>"
+    ],
+    "description": "<KeyboardAvoidingView> with the right behavior per platform"
+  },
+  "Modal": {
+    "prefix": "rnmodal",
+    "body": [
+      "<Modal",
+      "\tvisible={${1:visible}}",
+      "\tanimationType=\"${2|slide,fade,none|}\"",
+      "\ttransparent",
+      "\tonRequestClose={() => ${3:setVisible}(false)}",
+      ">",
+      "\t$0",
+      "</Modal>"
+    ],
+    "description": "<Modal visible onRequestClose>"
+  },
+  "ActivityIndicator": {
+    "prefix": "rnai",
+    "body": [
+      "<ActivityIndicator size=\"${1|large,small|}\" />"
+    ],
+    "description": "<ActivityIndicator />"
+  },
+  "Platform.select": {
+    "prefix": "rnplat",
+    "body": [
+      "Platform.select({",
+      "\tios: ${1:0},",
+      "\tandroid: ${2:0},",
+      "\tdefault: ${3:0},",
+      "})"
+    ],
+    "description": "Platform.select({ ios, android, default })"
+  },
+  "Platform.OS check": {
+    "prefix": "rnos",
+    "body": [
+      "Platform.OS === \"${1|ios,android,web|}\""
+    ],
+    "description": "Platform.OS === \"ios\""
+  },
+  "useWindowDimensions": {
+    "prefix": "rndim",
+    "body": [
+      "const { width, height } = useWindowDimensions();"
+    ],
+    "description": "const { width, height } = useWindowDimensions()"
+  },
+  "Alert": {
+    "prefix": "rnalert",
+    "body": [
+      "Alert.alert(\"${1:Title}\", \"${2:Message}\", [",
+      "\t{ text: \"${3:Cancel}\", style: \"cancel\" },",
+      "\t{ text: \"${4:OK}\", onPress: () => ${5:console.log(\"OK\")} },",
+      "]);"
+    ],
+    "description": "Alert.alert with Cancel and OK buttons"
+  },
+  "Open a URL": {
+    "prefix": "rnlinking",
+    "body": [
+      "Linking.openURL(\"${1:https://}\");"
+    ],
+    "description": "Linking.openURL(url)"
+  },
+  "Expo Router: stack layout": {
+    "prefix": "exstack",
+    "body": [
+      "import { Stack } from \"expo-router\";",
+      "",
+      "export default function ${1:RootLayout}() {",
+      "\treturn <Stack screenOptions={{ headerShown: ${2:true} }} />;",
+      "}"
+    ],
+    "description": "_layout.tsx with a Stack"
+  },
+  "Expo Router: tabs layout": {
+    "prefix": "extabs",
+    "body": [
+      "import { Tabs } from \"expo-router\";",
+      "",
+      "export default function ${1:TabLayout}() {",
+      "\treturn (",
+      "\t\t<Tabs>",
+      "\t\t\t<Tabs.Screen name=\"${2:index}\" options={{ title: \"${3:Home}\" }} />",
+      "\t\t\t$0",
+      "\t\t</Tabs>",
+      "\t);",
+      "}"
+    ],
+    "description": "_layout.tsx with Tabs"
+  },
+  "Expo Router: screen": {
+    "prefix": "exscreen",
+    "body": [
+      "import { Stack } from \"expo-router\";",
+      "import { View } from \"react-native\";",
+      "",
+      "export default function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}() {",
+      "\treturn (",
+      "\t\t<View style={{ flex: 1 }}>",
+      "\t\t\t<Stack.Screen options={{ title: \"${2:Title}\" }} />",
+      "\t\t\t$0",
+      "\t\t</View>",
+      "\t);",
+      "}"
+    ],
+    "description": "A screen that sets its own header title"
+  },
+  "Expo Router: Link": {
+    "prefix": "exlink",
+    "body": [
+      "<Link href=\"${1:/}\">${2}</Link>"
+    ],
+    "description": "<Link href=\"/\"> (from expo-router)"
+  },
+  "Expo Router: useRouter": {
+    "prefix": "exrouter",
+    "body": [
+      "const ${1:router} = useRouter();"
+    ],
+    "description": "const router = useRouter() (from expo-router)"
+  },
+  "Expo Router: route params": {
+    "prefix": "exparams",
+    "body": [
+      "const { ${1:id} } = useLocalSearchParams();"
+    ],
+    "description": "const { id } = useLocalSearchParams()"
+  }
+}

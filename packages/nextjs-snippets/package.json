@@ -1,0 +1,43 @@
+{
+  "publisher": "coder",
+  "name": "nextjs-snippets",
+  "displayName": "Next.js Snippets",
+  "description": "37 Next.js App Router snippets: page, layout, loading, error and not-found files, route handlers, server actions, metadata, proxy.ts and the next/navigation hooks.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": [
+    "Snippets"
+  ],
+  "keywords": [
+    "nextjs",
+    "next",
+    "react",
+    "app router",
+    "snippets"
+  ],
+  "contributes": {
+    "snippets": [
+      {
+        "language": "typescriptreact",
+        "path": "./snippets/typescriptreact.json"
+      },
+      {
+        "language": "javascriptreact",
+        "path": "./snippets/javascriptreact.json"
+      },
+      {
+        "language": "typescript",
+        "path": "./snippets/typescript.json"
+      },
+      {
+        "language": "javascript",
+        "path": "./snippets/javascript.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "Route handler": {
+    "prefix": "nroute",
+    "body": [
+      "export async function ${1|GET,POST,PUT,PATCH,DELETE|}(request: Request) {",
+      "\t$0",
+      "\treturn Response.json({ ${2} });",
+      "}"
+    ],
+    "description": "route.ts: a GET, POST, PUT, PATCH or DELETE handler"
+  },
+  "Route handler with params": {
+    "prefix": "nroutep",
+    "body": [
+      "export async function ${1|GET,POST,PUT,PATCH,DELETE|}(",
+      "\trequest: Request,",
+      "\t{ params }: { params: Promise<{ ${2:id}: string }> },",
+      ") {",
+      "\tconst { $2 } = await params;",
+      "\t$0",
+      "\treturn Response.json({ $2 });",
+      "}"
+    ],
+    "description": "route.ts for a dynamic route: awaits params"
+  },
+  "Server action": {
+    "prefix": "nsa",
+    "body": [
+      "\"use server\";",
+      "",
+      "export async function ${1:action}(formData: FormData) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "A \"use server\" file with an action that takes form data"
+  },
+  "use client": {
+    "prefix": "nuc",
+    "body": [
+      "\"use client\";",
+      "",
+      "$0"
+    ],
+    "description": "\"use client\" directive"
+  },
+  "use server": {
+    "prefix": "nus",
+    "body": [
+      "\"use server\";",
+      "",
+      "$0"
+    ],
+    "description": "\"use server\" directive"
+  },
+  "use cache": {
+    "prefix": "nucache",
+    "body": [
+      "\"use cache\";"
+    ],
+    "description": "\"use cache\" directive (Cache Components)"
+  },
+  "Metadata": {
+    "prefix": "nmeta",
+    "body": [
+      "import type { Metadata } from \"next\";",
+      "",
+      "export const metadata: Metadata = {",
+      "\ttitle: \"${1}\",",
+      "\tdescription: \"${2}\",",
+      "};"
+    ],
+    "description": "export const metadata"
+  },
+  "generateMetadata": {
+    "prefix": "ngmeta",
+    "body": [
+      "import type { Metadata } from \"next\";",
+      "",
+      "export async function generateMetadata({",
+      "\tparams,",
+      "}: {",
+      "\tparams: Promise<{ ${1:slug}: string }>;",
+      "}): Promise<Metadata> {",
+      "\tconst { $1 } = await params;",
+      "",
+      "\treturn {",
+      "\t\ttitle: ${2:\"Title\"},",
+      "\t};",
+      "}"
+    ],
+    "description": "Metadata that depends on the route params"
+  },
+  "generateStaticParams": {
+    "prefix": "ngsp",
+    "body": [
+      "export async function generateStaticParams() {",
+      "\t${1:const items = await getItems();}",
+      "",
+      "\treturn ${2:items}.map((${3:item}) => ({",
+      "\t\t${4:slug}: $3.${5:slug},",
+      "\t}));",
+      "}"
+    ],
+    "description": "The params to prerender a dynamic route with"
+  },
+  "Viewport": {
+    "prefix": "nviewport",
+    "body": [
+      "import type { Viewport } from \"next\";",
+      "",
+      "export const viewport: Viewport = {",
+      "\tthemeColor: \"${1:#000000}\",",
+      "};"
+    ],
+    "description": "export const viewport"
+  },
+  "Proxy": {
+    "prefix": "nproxy",
+    "body": [
+      "import { NextResponse, type NextRequest } from \"next/server\";",
+      "",
+      "export function proxy(request: NextRequest) {",
+      "\t$0",
+      "\treturn NextResponse.next();",
+      "}",
+      "",
+      "export const config = {",
+      "\tmatcher: [\"${1:/((?!api|_next/static|_next/image|favicon.ico).*)}\"],",
+      "};"
+    ],
+    "description": "proxy.ts (Next.js 16, formerly middleware.ts)"
+  },
+  "Middleware": {
+    "prefix": "nmiddleware",
+    "body": [
+      "import { NextResponse, type NextRequest } from \"next/server\";",
+      "",
+      "export function middleware(request: NextRequest) {",
+      "\t$0",
+      "\treturn NextResponse.next();",
+      "}",
+      "",
+      "export const config = {",
+      "\tmatcher: [\"${1:/((?!api|_next/static|_next/image|favicon.ico).*)}\"],",
+      "};"
+    ],
+    "description": "middleware.ts (Next.js 15 and earlier)"
+  },
+  "next.config": {
+    "prefix": "nconfig",
+    "body": [
+      "import type { NextConfig } from \"next\";",
+      "",
+      "const nextConfig: NextConfig = {",
+      "\t$0",
+      "};",
+      "",
+      "export default nextConfig;"
+    ],
+    "description": "next.config.ts / next.config.mjs"
+  },
+  "Route segment: dynamic": {
+    "prefix": "ndynamic",
+    "body": [
+      "export const dynamic = \"${1|force-dynamic,auto,error,force-static|}\";"
+    ],
+    "description": "export const dynamic = \"force-dynamic\""
+  },
+  "Route segment: revalidate": {
+    "prefix": "nrevalidateall",
+    "body": [
+      "export const revalidate = ${1:60};"
+    ],
+    "description": "export const revalidate = 60"
+  },
+  "revalidatePath": {
+    "prefix": "nrevalidate",
+    "body": [
+      "revalidatePath(\"${1:/}\");"
+    ],
+    "description": "revalidatePath(\"/\") (from next/cache)"
+  },
+  "revalidateTag": {
+    "prefix": "nrevalidatetag",
+    "body": [
+      "revalidateTag(\"${1:tag}\", \"${2:max}\");"
+    ],
+    "description": "revalidateTag(\"tag\", \"max\") (from next/cache)"
+  },
+  "redirect": {
+    "prefix": "nredirect",
+    "body": [
+      "redirect(\"${1:/}\");"
+    ],
+    "description": "redirect(\"/\") (from next/navigation)"
+  },
+  "notFound": {
+    "prefix": "nnf",
+    "body": [
+      "notFound();"
+    ],
+    "description": "notFound() (from next/navigation)"
+  },
+  "cookies": {
+    "prefix": "ncookies",
+    "body": [
+      "const ${1:cookieStore} = await cookies();"
+    ],
+    "description": "const cookieStore = await cookies() (from next/headers)"
+  },
+  "headers": {
+    "prefix": "nheaders",
+    "body": [
+      "const ${1:headersList} = await headers();"
+    ],
+    "description": "const headersList = await headers() (from next/headers)"
+  },
+  "Font": {
+    "prefix": "nfont",
+    "body": [
+      "import { ${1:Inter} } from \"next/font/google\";",
+      "",
+      "const ${2:inter} = $1({ subsets: [\"latin\"] });"
+    ],
+    "description": "A Google font from next/font"
+  }
+}

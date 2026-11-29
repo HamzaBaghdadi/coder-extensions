@@ -1,0 +1,61 @@
+{
+  "publisher": "coder",
+  "name": "csharp",
+  "displayName": "C# for Coder",
+  "description": "C# and .NET in Coder: Microsoft's Roslyn language server (completions, errors, refactorings, go to definition), Solution Explorer, Test Explorer, a NuGet package manager, a debugger (netcoredbg), and build, run and publish.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HamzaBaghdadi/coder-extensions"
+  },
+  "categories": ["Programming Languages", "Testing", "Other"],
+  "keywords": ["c#", "csharp", "dotnet", ".net", "roslyn", "solution explorer", "nuget", "asp.net", "blazor", "xunit"],
+  "coder": {
+    "program": {
+      "win-x64": "bin/csharp.exe",
+      "win-arm64": "bin/csharp.exe",
+      "linux-x64": "bin/csharp",
+      "linux-arm64": "bin/csharp",
+      "osx-x64": "bin/csharp",
+      "osx-arm64": "bin/csharp"
+    },
+    "languageServers": [
+      {
+        "name": "C# (Roslyn)",
+        "languages": ["csharp"],
+        "program": true,
+        "args": ["lsp"],
+        "primary": true,
+        "rootMarkers": ["*.slnx", "*.sln"]
+      }
+    ],
+    "debuggers": [
+      { "type": "coreclr", "label": ".NET (netcoredbg)", "languages": ["csharp", "fsharp", "vb"], "args": ["dap"] }
+    ],
+    "views": [
+      { "id": "csharp.solutionExplorer", "title": "Solution Explorer", "location": "primarySidebar", "type": "panel", "command": "csharp.showSolutionExplorer" }
+    ],
+    "panels": [
+      { "id": "csharp.nuget", "title": "NuGet" }
+    ]
+  },
+  "contributes": {
+    "commands": [
+      { "command": "csharp.showSolutionExplorer", "title": "Show Solution Explorer", "category": "C#" },
+      { "command": "csharp.build", "title": "Build", "category": "C#" },
+      { "command": "csharp.rebuild", "title": "Rebuild", "category": "C#" },
+      { "command": "csharp.clean", "title": "Clean", "category": "C#" },
+      { "command": "csharp.restore", "title": "Restore Packages", "category": "C#" },
+      { "command": "csharp.run", "title": "Run Startup Project", "category": "C#" },
+      { "command": "csharp.watch", "title": "Run with Hot Reload (dotnet watch)", "category": "C#" },
+      { "command": "csharp.test", "title": "Test (in a terminal)", "category": "C#" },
+      { "command": "csharp.runTests", "title": "Run All Tests in Test Explorer", "category": "C#" },
+      { "command": "csharp.publish", "title": "Publish", "category": "C#" },
+      { "command": "csharp.newProject", "title": "New Project…", "category": "C#" },
+      { "command": "csharp.selectStartupProject", "title": "Select Startup Project", "category": "C#" },
+      { "command": "csharp.managePackages", "title": "Manage NuGet Packages…", "category": "C#" }
+    ]
+  }
+}

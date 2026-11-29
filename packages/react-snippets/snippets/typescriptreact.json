@@ -1,0 +1,370 @@
+{
+  "Function component": {
+    "prefix": "rfc",
+    "body": [
+      "export default function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}() {",
+      "\treturn (",
+      "\t\t<div>$0</div>",
+      "\t);",
+      "}"
+    ],
+    "description": "Function component, exported as default, named after the file"
+  },
+  "Function component with props": {
+    "prefix": "rfcp",
+    "body": [
+      "type ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}Props = {",
+      "\t$2",
+      "};",
+      "",
+      "export default function $1({ $3 }: $1Props) {",
+      "\treturn (",
+      "\t\t<div>$0</div>",
+      "\t);",
+      "}"
+    ],
+    "description": "Function component with a props type, exported as default"
+  },
+  "Function component, export at the end": {
+    "prefix": "rfce",
+    "body": [
+      "function ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}}() {",
+      "\treturn (",
+      "\t\t<div>$0</div>",
+      "\t);",
+      "}",
+      "",
+      "export default $1;"
+    ],
+    "description": "Function component with export default at the end of the file"
+  },
+  "Arrow component, export at the end": {
+    "prefix": "rafce",
+    "body": [
+      "const ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}} = () => {",
+      "\treturn (",
+      "\t\t<div>$0</div>",
+      "\t);",
+      "};",
+      "",
+      "export default $1;"
+    ],
+    "description": "Arrow function component with export default at the end of the file"
+  },
+  "Arrow component, named export": {
+    "prefix": "rafc",
+    "body": [
+      "export const ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}} = () => {",
+      "\treturn (",
+      "\t\t<div>$0</div>",
+      "\t);",
+      "};"
+    ],
+    "description": "Arrow function component with a named export"
+  },
+  "Memo component": {
+    "prefix": "rmemo",
+    "body": [
+      "import { memo } from \"react\";",
+      "",
+      "const ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}} = memo(function $1() {",
+      "\treturn (",
+      "\t\t<div>$0</div>",
+      "\t);",
+      "});",
+      "",
+      "export default $1;"
+    ],
+    "description": "Component wrapped in memo"
+  },
+  "Class component": {
+    "prefix": "rcc",
+    "body": [
+      "import { Component } from \"react\";",
+      "",
+      "export default class ${1:${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}} extends Component {",
+      "\trender() {",
+      "\t\treturn (",
+      "\t\t\t<div>$0</div>",
+      "\t\t);",
+      "\t}",
+      "}"
+    ],
+    "description": "Class component, exported as default"
+  },
+  "Error boundary": {
+    "prefix": "reb",
+    "body": [
+      "import { Component, type ErrorInfo, type ReactNode } from \"react\";",
+      "",
+      "type Props = { children: ReactNode; fallback?: ReactNode };",
+      "type State = { hasError: boolean };",
+      "",
+      "export class ${1:ErrorBoundary} extends Component<Props, State> {",
+      "\tstate: State = { hasError: false };",
+      "",
+      "\tstatic getDerivedStateFromError(): State {",
+      "\t\treturn { hasError: true };",
+      "\t}",
+      "",
+      "\tcomponentDidCatch(error: Error, info: ErrorInfo) {",
+      "\t\t${2:console.error(error, info.componentStack);}",
+      "\t}",
+      "",
+      "\trender() {",
+      "\t\tif (this.state.hasError) {",
+      "\t\t\treturn this.props.fallback ?? ${3:<p>Something went wrong.</p>};",
+      "\t\t}",
+      "",
+      "\t\treturn this.props.children;",
+      "\t}",
+      "}"
+    ],
+    "description": "Error boundary class component with a fallback"
+  },
+  "Context with provider and hook": {
+    "prefix": "rctx",
+    "body": [
+      "import { createContext, useContext, type ReactNode } from \"react\";",
+      "",
+      "type ${1:Theme}ContextValue = {",
+      "\t$2",
+      "};",
+      "",
+      "const $1Context = createContext<$1ContextValue | null>(null);",
+      "",
+      "export function $1Provider({ children }: { children: ReactNode }) {",
+      "\tconst value: $1ContextValue = {$0};",
+      "",
+      "\treturn <$1Context.Provider value={value}>{children}</$1Context.Provider>;",
+      "}",
+      "",
+      "export function use$1() {",
+      "\tconst context = useContext($1Context);",
+      "\tif (!context) {",
+      "\t\tthrow new Error(\"use$1 must be used inside $1Provider\");",
+      "\t}",
+      "",
+      "\treturn context;",
+      "}"
+    ],
+    "description": "A context, its provider component and a hook that reads it"
+  },
+  "Custom hook": {
+    "prefix": "rhook",
+    "body": [
+      "import { useEffect, useState } from \"react\";",
+      "",
+      "export function use${1:Name}() {",
+      "\tconst [${2:value}, ${3:setValue}] = useState(${4});",
+      "",
+      "\tuseEffect(() => {",
+      "\t\t$0",
+      "\t}, []);",
+      "",
+      "\treturn $2;",
+      "}"
+    ],
+    "description": "A custom hook with state and an effect"
+  },
+  "useState": {
+    "prefix": "us",
+    "body": [
+      "const [${1:state}, ${2:setState}] = useState${3}(${4});"
+    ],
+    "description": "const [state, setState] = useState()"
+  },
+  "useEffect": {
+    "prefix": "ue",
+    "body": [
+      "useEffect(() => {",
+      "\t$1",
+      "}, [$2]);"
+    ],
+    "description": "useEffect with a dependency list"
+  },
+  "useEffect with cleanup": {
+    "prefix": "uec",
+    "body": [
+      "useEffect(() => {",
+      "\t$1",
+      "",
+      "\treturn () => {",
+      "\t\t$2",
+      "\t};",
+      "}, [$3]);"
+    ],
+    "description": "useEffect that returns a cleanup function"
+  },
+  "useLayoutEffect": {
+    "prefix": "ule",
+    "body": [
+      "useLayoutEffect(() => {",
+      "\t$1",
+      "}, [$2]);"
+    ],
+    "description": "useLayoutEffect with a dependency list"
+  },
+  "useMemo": {
+    "prefix": "um",
+    "body": [
+      "const ${1:value} = useMemo(() => ${2:compute()}, [$3]);"
+    ],
+    "description": "const value = useMemo(() => ..., [])"
+  },
+  "useCallback": {
+    "prefix": "ucb",
+    "body": [
+      "const ${1:handleClick} = useCallback((${2}) => {",
+      "\t$0",
+      "}, [$3]);"
+    ],
+    "description": "const handler = useCallback(() => {}, [])"
+  },
+  "useRef": {
+    "prefix": "ur",
+    "body": [
+      "const ${1:ref} = useRef<${2:HTMLDivElement}>(${3:null});"
+    ],
+    "description": "const ref = useRef()"
+  },
+  "useContext": {
+    "prefix": "uctx",
+    "body": [
+      "const ${1:value} = useContext(${2:Context});"
+    ],
+    "description": "const value = useContext(Context)"
+  },
+  "useReducer": {
+    "prefix": "ured",
+    "body": [
+      "const [${1:state}, ${2:dispatch}] = useReducer(${3:reducer}, ${4:initialState});"
+    ],
+    "description": "const [state, dispatch] = useReducer(reducer, initialState)"
+  },
+  "useId": {
+    "prefix": "uid",
+    "body": [
+      "const ${1:id} = useId();"
+    ],
+    "description": "const id = useId()"
+  },
+  "useTransition": {
+    "prefix": "utr",
+    "body": [
+      "const [${1:isPending}, ${2:startTransition}] = useTransition();"
+    ],
+    "description": "const [isPending, startTransition] = useTransition()"
+  },
+  "useDeferredValue": {
+    "prefix": "udv",
+    "body": [
+      "const ${1:deferredValue} = useDeferredValue(${2:value});"
+    ],
+    "description": "const deferred = useDeferredValue(value)"
+  },
+  "useActionState": {
+    "prefix": "uas",
+    "body": [
+      "const [${1:state}, ${2:formAction}, ${3:isPending}] = useActionState(${4:action}, ${5:initialState});"
+    ],
+    "description": "const [state, formAction, isPending] = useActionState(action, initialState)"
+  },
+  "useOptimistic": {
+    "prefix": "uopt",
+    "body": [
+      "const [${1:optimisticState}, ${2:addOptimistic}] = useOptimistic(${3:state}, (${4:current}, ${5:value}) => ${6:[...current, value]});"
+    ],
+    "description": "const [optimistic, addOptimistic] = useOptimistic(state, update)"
+  },
+  "useFormStatus": {
+    "prefix": "ufs",
+    "body": [
+      "const { pending } = useFormStatus();"
+    ],
+    "description": "const { pending } = useFormStatus() (from react-dom)"
+  },
+  "Import React": {
+    "prefix": "imr",
+    "body": [
+      "import React from \"react\";"
+    ],
+    "description": "import React from \"react\""
+  },
+  "Import from React": {
+    "prefix": "imrh",
+    "body": [
+      "import { ${1:useState} } from \"react\";"
+    ],
+    "description": "import { useState } from \"react\""
+  },
+  "Render the root": {
+    "prefix": "rroot",
+    "body": [
+      "import { StrictMode } from \"react\";",
+      "import { createRoot } from \"react-dom/client\";",
+      "import App from \"./${1:App}\";",
+      "",
+      "createRoot(document.getElementById(\"${2:root}\")!).render(",
+      "\t<StrictMode>",
+      "\t\t<App />",
+      "\t</StrictMode>,",
+      ");"
+    ],
+    "description": "Renders <App /> into the page with createRoot (main.tsx, index.jsx)"
+  },
+  "Map to elements": {
+    "prefix": "rmap",
+    "body": [
+      "{${1:items}.map((${2:item}) => (",
+      "\t<${3:li} key={$2.${4:id}}>$0</$3>",
+      "))}"
+    ],
+    "description": "{items.map((item) => <li key={item.id}>...</li>)}"
+  },
+  "Render if true": {
+    "prefix": "rcond",
+    "body": [
+      "{${1:condition} && (",
+      "\t${2:<div />}",
+      ")}"
+    ],
+    "description": "{condition && (...)}"
+  },
+  "Render one or the other": {
+    "prefix": "rtern",
+    "body": [
+      "{${1:condition} ? (",
+      "\t${2:<div />}",
+      ") : (",
+      "\t${3:null}",
+      ")}"
+    ],
+    "description": "{condition ? a : b}"
+  },
+  "Fragment": {
+    "prefix": "rfrag",
+    "body": [
+      "<>",
+      "\t$0",
+      "</>"
+    ],
+    "description": "<>...</>"
+  },
+  "Suspense": {
+    "prefix": "rsus",
+    "body": [
+      "<Suspense fallback={${1:<p>Loading...</p>}}>",
+      "\t$0",
+      "</Suspense>"
+    ],
+    "description": "<Suspense fallback={...}>"
+  },
+  "Lazy component": {
+    "prefix": "rlazy",
+    "body": [
+      "const ${1:Component} = lazy(() => import(\"./${2:Component}\"));"
+    ],
+    "description": "const Component = lazy(() => import(\"./Component\"))"
+  }
+}

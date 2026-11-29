@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The C# extension's program. Coder runs it three ways:
+      (no arguments)  the extension program: Solution Explorer, Test Explorer, NuGet, build/run commands (Coder's Editor API);
+      lsp             the C# language server: Microsoft's Roslyn server (downloaded on first use), bridged to Coder;
+      dap             the debug adapter: netcoredbg (downloaded on first use), with build-and-launch for projects.
+    Published per platform as one trimmed, self-contained file (no .NET needed to run it): scripts/build-program.ps1.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>csharp</AssemblyName>
+    <RootNamespace>CSharp</RootNamespace>
+    <Version>1.0.0</Version>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CSharp.Tests" />
+  </ItemGroup>
+
+  <!-- JSON-RPC with Coder (Content-Length framed stdio), shared by this repository's programs. -->
+  <ItemGroup>
+    <Compile Include="..\shared\JsonRpc.cs" Link="Shared\JsonRpc.cs" />
+    <Using Include="Coder.Extensions.Rpc" />
+  </ItemGroup>
+
+</Project>
