@@ -66,6 +66,19 @@
           "sha256": "6EAC58AB221FA4572CF9685B719B36397E2CC1DEDA6BA9A3C91B40652F9E46FA"
         }
       }
+    },
+    {
+      "publisher": "coder",
+      "name": "angular",
+      "displayName": "Angular for Coder",
+      "description": "Angular in Coder: completions, errors, hover, go to definition and rename inside templates (the Angular Language Service), plus 73 Angular snippets.",
+      "version": "1.0.0",
+      "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.angular-1.0.0/coder.angular-1.0.0.zip",
+      "sha256": "ED368CB3E34658345E5E89395F04B77868AFBCECBED5C1B492766D2CA3288D66",
+      "icon": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/angular/icon.png",
+      "readme": "https://raw.githubusercontent.com/HamzaBaghdadi/coder-extensions/main/packages/angular/README.md",
+      "downloads": 0,
+      "verified": true
     }
   ]
 }
