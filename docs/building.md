@@ -24,7 +24,6 @@ packages/                   The source of each package: package.json plus the fi
   codex/                    OpenAI Codex: a chat tab and a terminal, like Claude Code.
   copilot/                  GitHub Copilot: its CLI's own ACP agent in a chat tab, and a terminal.
   kilo-code/                Kilo Code: the same for the Kilo CLI.
-  error-lens/               Another one: inline diagnostics.
   api-client/               A Postman-style HTTP client, its interface in Coder panels.
 programs/                   Source of the programs that extensions ship (C#, .NET 10).
   shared/                   JsonRpc.cs: JSON-RPC with Coder, linked into every program.
@@ -37,8 +36,6 @@ programs/                   Source of the programs that extensions ship (C#, .NE
   codex.Tests/              Its tests (a fake app server in memory).
   copilot/, kilo-code/      Copilot.csproj, KiloCode.csproj: an AgentCli each, on top of shared/AgentBridge.
   copilot.Tests/, kilo-code.Tests/  Their tests: the shared bridge tests plus each agent's own.
-  error-lens/               ErrorLens.csproj: the Error Lens program.
-  error-lens.Tests/         Its tests.
   api-client/               ApiClient.csproj: the API Client program (requests, collections, panels).
   api-client.Tests/         Its tests.
 scripts/
@@ -96,12 +93,11 @@ downloading the latest.
 ```powershell
 dotnet test programs/claude-code.Tests
 dotnet test programs/codex.Tests
-dotnet test programs/error-lens.Tests
 dotnet test programs/api-client.Tests
 ```
 
-Error Lens is built the same way as Claude Code:
-`pwsh ./scripts/build-program.ps1 -Package packages/error-lens -Project programs/error-lens/ErrorLens.csproj`.
+Every program is built the same way as Claude Code:
+`pwsh ./scripts/build-program.ps1 -Package packages/<name> -Project programs/<name>/<Project>.csproj`.
 
 The tests run the program between a fake Coder (in memory) and a fake Claude Code (a real WebSocket
 client that finds the server through the lock file). They need nothing installed beyond the .NET SDK.
