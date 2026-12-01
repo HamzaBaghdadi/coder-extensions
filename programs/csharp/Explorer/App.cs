@@ -262,7 +262,7 @@ public sealed partial class App : IDisposable
         {
             return Column(
                 Text("The .NET SDK isn't installed (or isn't on PATH).", "warning"),
-                Text("Install it from https://dot.net/download, then restart Coder.", "muted", selectable: true));
+                Text("Install it from https://dot.net/download, then restart Semi Coder.", "muted", selectable: true));
         }
 
         if (_workspace is not { } workspace || (workspace.Solution is null && workspace.LooseProjects.Count == 0))

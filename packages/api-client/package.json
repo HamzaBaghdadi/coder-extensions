@@ -2,8 +2,8 @@
   "publisher": "coder",
   "name": "api-client",
   "displayName": "API Client",
-  "description": "Build, send and save HTTP requests in Coder: collections, params, headers, body, auth, environments with {{variables}}, and pretty responses.",
-  "version": "1.0.1",
+  "description": "Build, send and save HTTP requests in Semi Coder: collections, params, headers, body, auth, environments with {{variables}}, and pretty responses.",
+  "version": "1.0.2",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

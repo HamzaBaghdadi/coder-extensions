@@ -95,7 +95,7 @@ public static class BridgeMain
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException or ObjectDisposedException)
             {
-                Console.Error.WriteLine($"Coder's connection broke: {exception.Message}");
+                Console.Error.WriteLine($"Semi Coder's connection broke: {exception.Message}");
             }
         });
 
@@ -170,7 +170,7 @@ public sealed class AgentIntegration(AgentCli cli, JsonRpcPeer coder, Func<strin
             }
             catch (RpcException)
             {
-                await coder.RequestAsync("window/showMessage", new JsonObject { ["text"] = $"Open the {cli.Name} tab first; adding the selection to its chat needs Coder 0.7.0 or later." }, cancellationToken);
+                await coder.RequestAsync("window/showMessage", new JsonObject { ["text"] = $"Open the {cli.Name} tab first; adding the selection to its chat needs Semi Coder 0.7.0 or later." }, cancellationToken);
             }
         }
         else
@@ -220,7 +220,7 @@ public sealed class AgentIntegration(AgentCli cli, JsonRpcPeer coder, Func<strin
             var answer = await coder.RequestAsync("window/showMessageRequest", new JsonObject
             {
                 ["message"] = $"{cli.Name} isn't installed. Install it now?",
-                ["detail"] = $"Coder will run \"{cli.InstallCommand}\" in the {cli.Name} tab, then start it.",
+                ["detail"] = $"Semi Coder will run \"{cli.InstallCommand}\" in the {cli.Name} tab, then start it.",
                 ["actions"] = new JsonArray(new JsonObject { ["title"] = InstallAction }, new JsonObject { ["title"] = "Not Now" }),
             }, cancellationToken);
             return answer?["title"]?.GetValue<string>() == InstallAction;

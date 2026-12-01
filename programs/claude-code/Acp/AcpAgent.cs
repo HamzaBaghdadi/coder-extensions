@@ -392,7 +392,7 @@ public sealed class AcpAgent(JsonRpcPeer client, Func<string?> findClaude, Func<
                 await LeaveAfterPlanAsync(name, session);
                 return allow;
             default:
-                return Deny("The user rejected this in Coder.");
+                return Deny("The user rejected this in Semi Coder.");
         }
     }
 

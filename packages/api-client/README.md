@@ -1,6 +1,6 @@
 # API Client
 
-Build, send and save HTTP requests without leaving Coder.
+Build, send and save HTTP requests without leaving Semi Coder.
 
 - **Collections** in the side bar: your requests, grouped, each with its method. Click one to open it in a tab.
   **Right-click** a request to open, send, duplicate, move it to another collection or delete it; right-click a
@@ -16,11 +16,11 @@ Build, send and save HTTP requests without leaving Coder.
 - **Environments**: variables such as `{{baseUrl}}` or `{{token}}`, used in URLs, headers, bodies and auth. Switch
   environments from the side bar to send the same requests to local, staging or production.
 
-Everything is drawn by Coder itself, so it looks and feels like the rest of the editor, and follows your theme.
+Everything is drawn by Semi Coder itself, so it looks and feels like the rest of the editor, and follows your theme.
 
 ## Use it
 
-1. Install it from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it run: it includes a small
+1. Install it from Semi Coder's Extensions view (`Ctrl+Shift+X`). Semi Coder asks whether to let it run: it includes a small
    program that sends your requests.
 2. Open the **API Client** tab in the secondary side bar (or run **API Client: Open**). An example collection is
    there to start with.
@@ -31,7 +31,7 @@ Everything is drawn by Coder itself, so it looks and feels like the rest of the 
 | API Client: Open | Shows the collections |
 | API Client: New Request | Adds a request and opens it |
 
-Needs Coder 0.5.0 or later (extension panels).
+Needs Semi Coder 0.5.0 or later (extension panels).
 
 ## Where your requests are saved
 
@@ -47,7 +47,7 @@ sign-ins.
 ## How it works
 
 The program keeps your collections and sends the requests (.NET's HTTP client, redirects followed, compressed
-responses decoded, 2-minute timeout). It shows its interface with Coder's panel API (`panel/show`) and reacts to what
+responses decoded, 2-minute timeout). It shows its interface with Semi Coder's panel API (`panel/show`) and reacts to what
 you do in it (`panel/event`). Its source is in
 [`programs/api-client`](https://github.com/HamzaBaghdadi/coder-extensions/tree/main/programs/api-client).
 

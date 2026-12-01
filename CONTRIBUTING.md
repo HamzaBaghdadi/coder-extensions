@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for publishing to Coder. The steps are in the [README](README.md#publish-an-extension).
+Thank you for publishing to Semi Coder. The steps are in the [README](README.md#publish-an-extension).
 
 Pull requests are merged when:
 

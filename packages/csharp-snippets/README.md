@@ -1,6 +1,6 @@
 # C# Snippets
 
-The C# snippets from Microsoft's C# extension for VS Code, packaged for Coder. Type a prefix, pick it
+The C# snippets from Microsoft's open-source C# extension (MIT), packaged for Semi Coder. Type a prefix, pick it
 from the suggestion list, then press Tab to move between the placeholders. `class`, `ctor`,
 `interface` and the other type snippets name themselves after the file.
 

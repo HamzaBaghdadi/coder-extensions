@@ -147,7 +147,7 @@ public sealed class PermissionServer : IAsyncDisposable
                     ["tools"] = new JsonArray(new JsonObject
                     {
                         ["name"] = ToolName,
-                        ["description"] = "Asks the user in Coder whether a tool may run.",
+                        ["description"] = "Asks the user in Semi Coder whether a tool may run.",
                         ["inputSchema"] = JsonNode.Parse("""
                             {"type":"object","properties":{"tool_name":{"type":"string"},"input":{"type":"object"},"tool_use_id":{"type":"string"}},"required":["tool_name","input"]}
                             """),

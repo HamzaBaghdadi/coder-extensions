@@ -1,6 +1,6 @@
-# Codex for Coder
+# Codex for Semi Coder
 
-Brings OpenAI's [Codex](https://developers.openai.com/codex) into Coder, the way its VS Code extension does:
+Brings OpenAI's [Codex](https://developers.openai.com/codex) into Semi Coder:
 
 - **A chat panel**: the **Codex** tab in the secondary side bar is a chat. Replies stream in as Markdown, with
   Codex's reasoning, its plan, and a card for each command it runs and each file it changes.
@@ -24,17 +24,17 @@ Brings OpenAI's [Codex](https://developers.openai.com/codex) into Coder, the way
 
 ## Use it
 
-1. Install this extension from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it run: it
-   includes a small program that connects Coder and Codex.
+1. Install this extension from Semi Coder's Extensions view (`Ctrl+Shift+X`). Semi Coder asks whether to let it run: it
+   includes a small program that connects Semi Coder and Codex.
 2. **First time only:** Codex needs its CLI and your account. Run **Codex: Open in Terminal** (`Ctrl+Shift+P`).
    If Codex isn't installed, choose **Install Codex** (it runs `npm install -g @openai/codex`, so it needs
    [Node.js](https://nodejs.org)). Then sign in when Codex asks, with your ChatGPT account or an OpenAI API key.
 3. Open the **Codex** tab in the secondary side bar and type your message.
 
-The chat tab needs Coder 0.7.0 or later. In older versions, the tab is a terminal running `codex`.
+The chat tab needs Semi Coder 0.7.0 or later. In older versions, the tab is a terminal running `codex`.
 
 Under the hood, the extension's program speaks the open [Agent Client Protocol](https://agentclientprotocol.com)
-with Coder and runs `codex app-server`, the same interface OpenAI's own editor extensions use. Your Codex config
+with Semi Coder and runs `codex app-server`, the same interface OpenAI's own editor extensions use. Your Codex config
 (`~/.codex/config.toml`), sign-in, MCP servers and skills apply as usual; this extension never sees your
 credentials.
 

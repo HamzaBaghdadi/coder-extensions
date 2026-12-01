@@ -46,6 +46,6 @@ For Next.js and React Native, install **Next.js Snippets** or **React Native Sni
 
 ## License
 
-Written for Coder. Licensed under the Apache License 2.0, like the rest of this repository. React is a
+Written for Semi Coder. Licensed under the Apache License 2.0, like the rest of this repository. React is a
 trademark of Meta Platforms, Inc. The logo on the icon is from [Simple Icons](https://simpleicons.org) (CC0). This extension is not made or
 endorsed by Meta.

@@ -25,7 +25,7 @@ public static class Program
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException or ObjectDisposedException)
             {
-                Console.Error.WriteLine($"Coder's connection broke: {exception.Message}");
+                Console.Error.WriteLine($"Semi Coder's connection broke: {exception.Message}");
             }
         });
 

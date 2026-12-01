@@ -1,9 +1,9 @@
 {
   "publisher": "coder",
   "name": "copilot",
-  "displayName": "GitHub Copilot for Coder",
-  "description": "Use the GitHub Copilot coding agent with Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first.",
-  "version": "1.0.0",
+  "displayName": "GitHub Copilot for Semi Coder",
+  "description": "Use the GitHub Copilot coding agent with Semi Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first.",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

@@ -37,7 +37,7 @@ public static class Program
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException or ObjectDisposedException)
             {
-                Log.Write($"Coder's connection broke: {exception.Message}");
+                Log.Write($"Semi Coder's connection broke: {exception.Message}");
             }
         });
 
@@ -241,7 +241,7 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
             var answer = await coder.RequestAsync("window/showMessageRequest", new JsonObject
             {
                 ["message"] = "Claude Code isn't installed. Install it now?",
-                ["detail"] = $"Coder will run Anthropic's official installer ({ClaudeCli.InstallerUrl}) in the Claude Code tab, then start Claude. You'll need a Claude account to sign in.",
+                ["detail"] = $"Semi Coder will run Anthropic's official installer ({ClaudeCli.InstallerUrl}) in the Claude Code tab, then start Claude. You'll need a Claude account to sign in.",
                 ["actions"] = new JsonArray(new JsonObject { ["title"] = InstallAction }, new JsonObject { ["title"] = "Not Now" }),
             }, cancellationToken);
             return answer?["title"]?.GetValue<string>() == InstallAction;
@@ -257,7 +257,7 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
     private static string InstallHelp =>
         "Claude Code isn't installed yet. Run this in the terminal below to install it:\n\n    "
         + ClaudeCli.InstallCommand
-        + "\n\nThen run \"Claude Code: Open in Terminal\" (Ctrl+Escape in a Coder before 0.7.0) to start Claude, connected to Coder. More: https://claude.com/claude-code";
+        + "\n\nThen run \"Claude Code: Open in Terminal\" (Ctrl+Escape in a Semi Coder before 0.7.0) to start Claude, connected to Semi Coder. More: https://claude.com/claude-code";
 
     /// <summary>
     /// Shows the Claude Code tab, which Coder 0.7.0+ draws as its own chat (<c>"type": "agent"</c>). False on an
@@ -272,7 +272,7 @@ public sealed class Integration(JsonRpcPeer coder, int coderPid, string lockFold
         }
         catch (RpcException exception)
         {
-            Log.Write($"Coder can't show the chat ({exception.Message}); opening the terminal instead.");
+            Log.Write($"Semi Coder can't show the chat ({exception.Message}); opening the terminal instead.");
             return false;
         }
     }

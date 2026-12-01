@@ -1,6 +1,6 @@
 # Reference: `index.json` and `package.json`
 
-Every field Coder reads, and every rule the check enforces.
+Every field Semi Coder reads, and every rule the check enforces.
 
 ## `index.json`
 
@@ -16,7 +16,7 @@ Every field Coder reads, and every rule the check enforces.
 |---|---|---|
 | `publisher` | yes | Lowercase letters, digits and dashes, starting with a letter or digit. Your first entry claims it. |
 | `name` | yes | Same rules as `publisher`. `publisher.name` must be unique in the index. |
-| `displayName` | yes | The name shown in Coder's Extensions view. |
+| `displayName` | yes | The name shown in Semi Coder's Extensions view. |
 | `description` | yes | One sentence, shown under the name. |
 | `version` | yes | `major.minor.patch`, such as `1.0.2`. Must equal `version` in the package's `package.json`. |
 | `download` | yes, unless `platforms` | https address of the zip (or `.vsix`). Must never change once published. |
@@ -25,10 +25,10 @@ Every field Coder reads, and every rule the check enforces.
 | `program` | for extensions with a program | `true` when the package includes a program. |
 | `verified` | for extensions with a program | `true` once the maintainer has reviewed the program. Set by the maintainer only. |
 | `icon` | no | https address of an image. |
-| `downloads` | no | Download count shown in Coder. Leave it at `0`. |
+| `downloads` | no | Download count shown in Semi Coder. Leave it at `0`. |
 
 Platforms are `win-x64`, `win-arm64`, `win-x86`, `linux-x64`, `linux-arm64`, `linux-x86`, `osx-x64` and
-`osx-arm64`. Coder doesn't show the extension on a platform that has no package.
+`osx-arm64`. Semi Coder doesn't show the extension on a platform that has no package.
 
 ### Example: snippets
 
@@ -37,7 +37,7 @@ Platforms are `win-x64`, `win-arm64`, `win-x86`, `linux-x64`, `linux-arm64`, `li
   "publisher": "coder",
   "name": "csharp-snippets",
   "displayName": "C# Snippets",
-  "description": "The C# snippets VS Code users know.",
+  "description": "The C# snippets you know.",
   "version": "1.0.0",
   "download": "https://github.com/HamzaBaghdadi/coder-extensions/releases/download/coder.csharp-snippets-1.0.0/coder.csharp-snippets-1.0.0.zip",
   "sha256": "E28DD43BC52A5899EAA7262C21D7C1C4501E4FA5758B7F1684795167887F7CAC",
@@ -52,8 +52,8 @@ Platforms are `win-x64`, `win-arm64`, `win-x86`, `linux-x64`, `linux-arm64`, `li
 {
   "publisher": "coder",
   "name": "claude-code",
-  "displayName": "Claude Code for Coder",
-  "description": "Use Claude Code with Coder.",
+  "displayName": "Claude Code for Semi Coder",
+  "description": "Use Claude Code with Semi Coder.",
   "version": "1.0.1",
   "downloads": 0,
   "verified": true,
@@ -69,8 +69,8 @@ Platforms are `win-x64`, `win-arm64`, `win-x86`, `linux-x64`, `linux-arm64`, `li
 
 ## The package and its `package.json`
 
-A package is a zip with `package.json` at its root, or in `extension/` (the layout of a VS Code
-`.vsix`). Coder uses the same format as VS Code.
+A package is a zip with `package.json` at its root, or in `extension/` (the layout of a
+`.vsix`).
 
 | Field | Description |
 |---|---|
@@ -80,14 +80,14 @@ A package is a zip with `package.json` at its root, or in `extension/` (the layo
 | `contributes.themes` | Color themes: `[{ "label", "uiTheme", "path" }]`. Each `path` must be in the package. |
 | `contributes.snippets` | Snippet files: `[{ "language", "path" }]`. Each file must be in the package, be valid JSON (comments and trailing commas allowed), and hold at least one snippet with a `prefix` and a `body`. Leave out `language` to read the file like a `.code-snippets` file, where each snippet's `scope` lists its languages. |
 | `coder.program` | Map from platform to the program's path inside the package, such as `{ "win-x64": "bin/claude-code.exe" }`. `build-program.ps1` puts the program there. |
-| `coder.views` | Side-bar tabs: `[{ "id", "title", "location", "command", "type"?, "agent"? }]`. A terminal the program opens (default), a `"panel"`, or (Coder 0.7.0+) `"type": "agent"` with `"agent": "<coder.agents id>"`: Coder's chat, talking to that agent. |
-| `coder.agents` | Coding agents for Coder Agent's picker (Coder 0.5.0+): `[{ "id", "name", "args"?, "program"? }]`. Each runs the extension's program with `args` (or its own `program`, a map by platform) and speaks the [Agent Client Protocol](https://agentclientprotocol.com). |
+| `coder.views` | Side-bar tabs: `[{ "id", "title", "location", "command", "type"?, "agent"? }]`. A terminal the program opens (default), a `"panel"`, or (Semi Coder 0.7.0+) `"type": "agent"` with `"agent": "<coder.agents id>"`: Semi Coder's chat, talking to that agent. |
+| `coder.agents` | Coding agents for Semi Coder Agent's picker (Semi Coder 0.5.0+): `[{ "id", "name", "args"?, "program"? }]`. Each runs the extension's program with `args` (or its own `program`, a map by platform) and speaks the [Agent Client Protocol](https://agentclientprotocol.com). |
 | `contributes.commands` | Commands for a program: `[{ "command", "title", "category" }]`. |
 | `contributes.keybindings` | Keys for those commands: `[{ "command", "key", "mac" }]`. |
 
-A package must contribute at least one thing Coder uses: themes, snippets or a program.
+A package must contribute at least one thing Semi Coder uses: themes, snippets or a program.
 
-For what a program can do and the messages it exchanges with Coder, see Coder's
+For what a program can do and the messages it exchanges with Semi Coder, see Semi Coder's
 [`EXTENSION-API.md`](https://github.com/HamzaBaghdadi/Coder/blob/main/tools/registry/EXTENSION-API.md).
 [`programs/claude-code`](../programs/claude-code) is a complete working example.
 

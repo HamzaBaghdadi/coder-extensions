@@ -1,6 +1,6 @@
-# C# for Coder
+# C# for Semi Coder
 
-C# and .NET in Coder: a full C# development environment.
+C# and .NET in Semi Coder: a full C# development environment.
 
 - **Language features**: Microsoft's own C# language server (Roslyn): completions, errors and warnings as you type,
   hover, go to definition and references, rename, code actions and refactorings, and formatting.
@@ -21,14 +21,14 @@ C# and .NET in Coder: a full C# development environment.
 
 ## Use it
 
-1. Install this extension from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it run: it
-   includes a program that connects Coder with the language server, the debugger and the .NET SDK.
+1. Install this extension from Semi Coder's Extensions view (`Ctrl+Shift+X`). Semi Coder asks whether to let it run: it
+   includes a program that connects Semi Coder with the language server, the debugger and the .NET SDK.
 2. You need the [.NET SDK](https://dotnet.microsoft.com/download) for your projects (the language server itself needs
    .NET 10, which the extension tells you about if it's missing).
 3. Open a folder with a solution or a project. The first time, the extension downloads Microsoft's C# language
    server and, when you first debug, the debugger. Both are checked against fixed hashes before they run.
 
-Debugging needs Coder 0.10.0 or later.
+Debugging needs Semi Coder 0.10.0 or later.
 
 ## About the debugger
 

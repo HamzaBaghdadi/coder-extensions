@@ -1,9 +1,9 @@
 {
   "publisher": "coder",
   "name": "claude-code",
-  "displayName": "Claude Code for Coder",
-  "description": "Use Claude Code with Coder: chat with it in its own panel, or run it in a terminal. It sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Coder.",
-  "version": "1.2.1",
+  "displayName": "Claude Code for Semi Coder",
+  "description": "Use Claude Code with Semi Coder: chat with it in its own panel, or run it in a terminal. It sees your open file and selection, reads your errors, and proposes edits as diffs you accept in Semi Coder.",
+  "version": "1.2.2",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

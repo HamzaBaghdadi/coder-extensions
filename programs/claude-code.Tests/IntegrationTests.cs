@@ -42,7 +42,7 @@ public sealed class IntegrationTests : IAsyncLifetime
 
         Assert.Equal(4242, lockFile["pid"]!.GetValue<int>());
         Assert.Equal(_work, lockFile["workspaceFolders"]![0]!.GetValue<string>());
-        Assert.Equal("Coder", lockFile["ideName"]!.GetValue<string>());
+        Assert.Equal("Semi Coder", lockFile["ideName"]!.GetValue<string>());
         Assert.Equal("ws", lockFile["transport"]!.GetValue<string>());
         Assert.Equal(_integration.Token, lockFile["authToken"]!.GetValue<string>());
         Assert.Equal(36, _integration.Token.Length);
@@ -443,7 +443,7 @@ public sealed class IntegrationTests : IAsyncLifetime
 
         public static async Task<FakeClaude> ConnectAsync(string lockFolder)
         {
-            var file = Directory.GetFiles(lockFolder, "*.lock").Single(f => JsonNode.Parse(File.ReadAllText(f))?["ideName"]?.GetValue<string>() == "Coder");
+            var file = Directory.GetFiles(lockFolder, "*.lock").Single(f => JsonNode.Parse(File.ReadAllText(f))?["ideName"]?.GetValue<string>() == "Semi Coder");
             var lockFile = JsonNode.Parse(await File.ReadAllTextAsync(file))!;
             var socket = new ClientWebSocket();
             socket.Options.SetRequestHeader("x-claude-code-ide-authorization", lockFile["authToken"]!.GetValue<string>());

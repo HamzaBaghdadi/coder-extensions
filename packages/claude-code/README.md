@@ -1,6 +1,6 @@
-# Claude Code for Coder
+# Claude Code for Semi Coder
 
-Brings [Claude Code](https://claude.com/claude-code) into Coder, the way its VS Code extension does:
+Brings [Claude Code](https://claude.com/claude-code) into Semi Coder:
 
 - **A real chat panel**: the **Claude Code** tab in the secondary side bar is a chat. Replies stream in as
   Markdown, and each tool Claude uses shows as a card.
@@ -17,26 +17,26 @@ Brings [Claude Code](https://claude.com/claude-code) into Coder, the way its VS 
   hover it for the tokens and what the chat has cost.
 - **New Chat and chat history**: every chat is saved. Open the history (the clock button) to search your earlier
   chats, then pick one up again: Claude continues the same session, so it still remembers what you discussed.
-- **Prefer the CLI?** Run **Claude Code: Open in Terminal**. Claude runs connected to Coder: it sees your open
+- **Prefer the CLI?** Run **Claude Code: Open in Terminal**. Claude runs connected to Semi Coder: it sees your open
   file and selection, reads your errors, and proposes edits as diffs you accept.
 
 ## Use it
 
-1. Install this extension from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it
-   run: it includes a small program that connects Coder and Claude Code.
-2. Open the **Claude Code** tab in the secondary side bar (next to Coder Agent), or press `Ctrl+Escape`, and type
+1. Install this extension from Semi Coder's Extensions view (`Ctrl+Shift+X`). Semi Coder asks whether to let it
+   run: it includes a small program that connects Semi Coder and Claude Code.
+2. Open the **Claude Code** tab in the secondary side bar (next to Semi Coder Agent), or press `Ctrl+Escape`, and type
    your message.
 3. **First time only:** Claude Code needs its CLI and your Claude account. If it isn't installed, run
    **Claude Code: Open in Terminal** (`Ctrl+Shift+P`), choose **Install Claude Code**, and sign in when Claude
    asks. Prefer to do it yourself? See https://claude.com/claude-code.
 
-A `claude` started in any other terminal can connect too: type `/ide` and pick Coder.
+A `claude` started in any other terminal can connect too: type `/ide` and pick Semi Coder.
 
-The chat tab needs Coder 0.7.0 or later. In older versions, the tab is a terminal running `claude`, and you can
-chat with Claude in **Coder Agent** instead: click the model button and pick **Claude Code · Agent**.
+The chat tab needs Semi Coder 0.7.0 or later. In older versions, the tab is a terminal running `claude`, and you can
+chat with Claude in **Semi Coder Agent** instead: click the model button and pick **Claude Code · Agent**.
 
 Under the hood, the extension's program speaks the open [Agent Client Protocol](https://agentclientprotocol.com)
-with Coder and runs `claude` in its headless mode for each message. Each chat is a Claude Code session, so you can
+with Semi Coder and runs `claude` in its headless mode for each message. Each chat is a Claude Code session, so you can
 also continue it later with `claude --resume`.
 
 | Command | Key |
@@ -50,8 +50,8 @@ also continue it later with `claude --resume`.
 The extension's program listens on a local WebSocket (127.0.0.1 only) and writes
 `~/.claude/ide/<port>.lock` with a random token, which is how Claude Code finds an editor; a
 connection without the token is refused. Claude then calls the editor's tools (open a file, show a
-diff, read the selection, open editors and diagnostics), which the program answers through Coder's
-extension API. The lock file is removed when Coder closes.
+diff, read the selection, open editors and diagnostics), which the program answers through Semi Coder's
+extension API. The lock file is removed when Semi Coder closes.
 
 Your Claude account, sign-in and usage are Claude Code's own; this extension never sees them.
 

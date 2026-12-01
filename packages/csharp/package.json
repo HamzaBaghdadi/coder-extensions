@@ -1,9 +1,9 @@
 {
   "publisher": "coder",
   "name": "csharp",
-  "displayName": "C# for Coder",
-  "description": "C# and .NET in Coder: Microsoft's Roslyn language server (completions, errors, refactorings, go to definition), Solution Explorer, Test Explorer, a NuGet package manager, a debugger (netcoredbg), and build, run and publish.",
-  "version": "1.0.0",
+  "displayName": "C# for Semi Coder",
+  "description": "C# and .NET in Semi Coder: Microsoft's Roslyn language server (completions, errors, refactorings, go to definition), Solution Explorer, Test Explorer, a NuGet package manager, a debugger (netcoredbg), and build, run and publish.",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

@@ -1,6 +1,6 @@
 # Releasing a new version
 
-The step-by-step for publishing a new version of an extension in this repository (Claude Code for Coder,
+The step-by-step for publishing a new version of an extension in this repository (Claude Code for Semi Coder,
 C# Snippets) or of your own extension. For a first-time publish, start with the
 [README](../README.md#publish-an-extension).
 
@@ -14,7 +14,7 @@ A release always has four parts. Skipping one is the usual reason CI fails:
 Changing only `index.json` doesn't work: the zip is what users install, and it must contain the new
 version.
 
-## Extension with a program (Claude Code for Coder)
+## Extension with a program (Claude Code for Semi Coder)
 
 Example: releasing `1.0.2`.
 
@@ -25,7 +25,7 @@ Example: releasing `1.0.2`.
 | `packages/claude-code/package.json` | `"version": "1.0.2"` |
 | `programs/claude-code/ClaudeCode.csproj` | `<Version>1.0.2</Version>` |
 
-`package.json` is what Coder and the check read. The `.csproj` version is what the program reports to
+`package.json` is what Semi Coder and the check read. The `.csproj` version is what the program reports to
 Claude Code. Keep them the same.
 
 ### 2. Test and build
@@ -55,7 +55,7 @@ The tag must be `<publisher>.<name>-<version>`, because that's the address the s
 
 ```powershell
 gh release create coder.claude-code-1.0.2 dist/coder.claude-code-1.0.2-win-x64.zip `
-  --title "Claude Code for Coder 1.0.2" --notes "What changed in this version."
+  --title "Claude Code for Semi Coder 1.0.2" --notes "What changed in this version."
 ```
 
 Attach one zip per platform you built. On the website: **Releases → Draft a new release**, type the tag,
@@ -74,13 +74,13 @@ In the `coder.claude-code` entry:
 pwsh ./scripts/validate.ps1
 git checkout -b release/claude-code-1.0.2
 git add packages/claude-code/package.json programs/claude-code/ClaudeCode.csproj index.json
-git commit -m "Release Claude Code for Coder 1.0.2"
+git commit -m "Release Claude Code for Semi Coder 1.0.2"
 git push -u origin release/claude-code-1.0.2
 gh pr create --fill
 ```
 
 Using a pull request means CI checks the change before it reaches `main`. Merge when **Validate index**
-passes. Coder offers the update to users once the change is on `main`.
+passes. Semi Coder offers the update to users once the change is on `main`.
 
 ## Theme or snippets extension (C# Snippets)
 
@@ -107,7 +107,7 @@ Example: releasing `1.0.1`.
 - **Never replace the zip in an existing release.** Users who already have that version check it
   against the old SHA-256, and the check would fail. Fix a bad release by publishing a new version.
 - **Never reuse a version number.** Each version gets its own tag and its own zip.
-- Versions look like `1.2.3`. Coder offers an update when the index's version differs from the one
+- Versions look like `1.2.3`. Semi Coder offers an update when the index's version differs from the one
   installed.
 - An update to an extension with a program asks the user to allow it again, so keep releases deliberate.
 

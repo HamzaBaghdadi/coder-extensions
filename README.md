@@ -1,7 +1,7 @@
-# Coder extensions
+# Semi Coder extensions
 
-The extension registry for Coder, a fast, focused code editor.
-Coder reads [`index.json`](index.json) from this repository and shows its extensions in the Extensions
+The extension registry for Semi Coder, a fast, focused code editor.
+Semi Coder reads [`index.json`](index.json) from this repository and shows its extensions in the Extensions
 view (`Ctrl+Shift+X`), next to the color themes from Open VSX.
 
 **Publishing is a pull request**: add your entry to `index.json`. A check downloads your package and
@@ -17,11 +17,10 @@ verifies it before anyone reviews it.
 
 ## What an extension can contain
 
-Coder uses the same package layout as VS Code, so one package can work in both editors. Today Coder
-uses:
+Semi Coder uses the standard extension package layout (`package.json`, `.vsix`). Today it uses:
 
 - **Color themes** (`contributes.themes`).
-- **Snippets** (`contributes.snippets`): VS Code snippet files, offered in the suggestion list by
+- **Snippets** (`contributes.snippets`): standard JSON snippet files, offered in the suggestion list by
   prefix, with tab stops, placeholders, choices and variables (`$TM_FILENAME_BASE`, `$CURRENT_YEAR`,
   transforms such as `${TM_FILENAME_BASE/(.*)/${1:/pascalcase}/}`).
 
@@ -31,16 +30,16 @@ uses:
   }
   ```
 
-  Use VS Code's language ids (`csharp`, `typescriptreact`, `scss`...). A file declared without a
+  Use the usual language ids (`csharp`, `typescriptreact`, `scss`...). A file declared without a
   `language` is read like a `.code-snippets` file: each snippet's `scope` lists its languages.
 
-- **A program** (`coder.program`): an executable Coder starts and talks to over stdio, through Coder's
+- **A program** (`coder.program`): an executable Semi Coder starts and talks to over stdio, through Semi Coder's
   Editor API (open files and the selection, diffs the user accepts, diagnostics, terminals), with
   commands and keys from `contributes.commands` / `contributes.keybindings`. The protocol is in
-  Coder's [`tools/registry/EXTENSION-API.md`](https://github.com/HamzaBaghdadi/Coder/blob/main/tools/registry/EXTENSION-API.md);
+  Semi Coder's [`tools/registry/EXTENSION-API.md`](https://github.com/HamzaBaghdadi/Coder/blob/main/tools/registry/EXTENSION-API.md);
   [`packages/claude-code`](packages/claude-code) (with its source in [`programs/claude-code`](programs/claude-code))
   is a complete example.
-- **A language server** (`coder.languageServers`): an npm package (Node.js) Coder installs into the
+- **A language server** (`coder.languageServers`): an npm package (Node.js) Semi Coder installs into the
   extension's own folder on first use, and runs beside a file's main server in the projects it is for.
   No program to build, one package for every platform. [`packages/angular`](packages/angular) is a
   complete example:
@@ -61,7 +60,7 @@ uses:
 
 Next: icon themes, declared in the same `package.json`.
 
-Coder downloads a package, checks it against the SHA-256 in the index, refuses anything over 64 MB or
+Semi Coder downloads a package, checks it against the SHA-256 in the index, refuses anything over 64 MB or
 any file path that leaves the package, and unpacks it into its own extensions folder. Themes and
 snippets are only read. A program runs only after the user allows it on that machine (asked again
 after each update), and only **verified** entries may include one.
@@ -72,7 +71,7 @@ after each update), and only **verified** entries may include one.
    `description`, optional `icon`, and `contributes.themes` and/or `contributes.snippets`) and the files
    they point to. See [`packages/csharp-snippets`](packages/csharp-snippets) for a complete example.
 2. **Pack it**: `pwsh ./scripts/pack.ps1 path/to/your-folder`. It writes
-   `<publisher>.<name>-<version>.zip` and prints its SHA-256. A `.vsix` built for VS Code works as is.
+   `<publisher>.<name>-<version>.zip` and prints its SHA-256. An existing `.vsix` works as is.
 3. **Host it**: attach the zip to a GitHub Release of your own repository (the address must be https
    and must not change).
 4. **Add your entry** to `index.json` and open a pull request:
@@ -98,7 +97,7 @@ after each update), and only **verified** entries may include one.
 
 **Updating**: bump `version` in your `package.json`, rebuild the zip, attach it to a new release, then
 change `version`, `download` and `sha256` in your entry. Changing only the entry fails the check: the zip
-must contain the new version. Coder offers the new version. Full steps: [Releasing a new version](docs/releasing.md).
+must contain the new version. Semi Coder offers the new version. Full steps: [Releasing a new version](docs/releasing.md).
 
 **An extension with a program** is built once per platform:
 `pwsh ./scripts/build-program.ps1 -Package packages/your-extension -Project programs/your-program/Your.csproj -Platforms win-x64,linux-x64,osx-arm64`
@@ -113,7 +112,7 @@ entry has `"program": true` and, instead of `download`/`sha256`, a `platforms` m
 }
 ```
 
-Coder installs the package for its platform and doesn't list the extension where there is none.
+Semi Coder installs the package for its platform and doesn't list the extension where there is none.
 
 ## Rules
 
@@ -126,4 +125,4 @@ Coder installs the package for its platform and doesn't list the extension where
 
 ## License
 
-This repository (the index, scripts, C# Snippets' packaging and Claude Code for Coder) is licensed under the [Apache License 2.0](LICENSE). Each listed extension keeps its own license.
+This repository (the index, scripts, C# Snippets' packaging and Claude Code for Semi Coder) is licensed under the [Apache License 2.0](LICENSE). Each listed extension keeps its own license.

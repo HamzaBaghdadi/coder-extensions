@@ -22,7 +22,7 @@ public static class ExtensionMain
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException or ObjectDisposedException)
             {
-                await Console.Error.WriteLineAsync($"Coder's connection broke: {exception.Message}");
+                await Console.Error.WriteLineAsync($"Semi Coder's connection broke: {exception.Message}");
             }
         });
 

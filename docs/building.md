@@ -16,7 +16,7 @@ Themes and snippets only need PowerShell. The .NET SDK is only needed for extens
 ## Repository layout
 
 ```
-index.json                  The registry. Coder reads this file; every entry points to a package.
+index.json                  The registry. Semi Coder reads this file; every entry points to a package.
 packages/                   The source of each package: package.json plus the files it lists.
   csharp-snippets/          A snippets extension (no program).
   react-snippets/           Snippets for React; nextjs-snippets/ and react-native-snippets/ alongside it.
@@ -24,9 +24,9 @@ packages/                   The source of each package: package.json plus the fi
   codex/                    OpenAI Codex: a chat tab and a terminal, like Claude Code.
   copilot/                  GitHub Copilot: its CLI's own ACP agent in a chat tab, and a terminal.
   kilo-code/                Kilo Code: the same for the Kilo CLI.
-  api-client/               A Postman-style HTTP client, its interface in Coder panels.
+  api-client/               A Postman-style HTTP client, its interface in Semi Coder panels.
 programs/                   Source of the programs that extensions ship (C#, .NET 10).
-  shared/                   JsonRpc.cs: JSON-RPC with Coder, linked into every program.
+  shared/                   JsonRpc.cs: JSON-RPC with Semi Coder, linked into every program.
     AgentBridge/            For agents whose CLI speaks ACP itself (Copilot, Kilo): finds, installs and runs it,
                             passes ACP through (config options as modes and models, sign-in help), the commands.
     AgentBridgeTests/       Its tests (a fake agent in memory), linked into copilot.Tests and kilo-code.Tests.
@@ -41,7 +41,7 @@ programs/                   Source of the programs that extensions ship (C#, .NE
 scripts/
   pack.ps1                  Zips a package folder (themes, snippets).
   build-program.ps1         Builds a program for each platform and zips it with its package.
-  validate.ps1              Checks index.json the way Coder and CI do.
+  validate.ps1              Checks index.json the way Semi Coder and CI do.
 tools/
   IconTool/                 Draws every package icon.png from icons.json: the logo in one color on the black tile.
 .github/workflows/
@@ -99,7 +99,7 @@ dotnet test programs/api-client.Tests
 Every program is built the same way as Claude Code:
 `pwsh ./scripts/build-program.ps1 -Package packages/<name> -Project programs/<name>/<Project>.csproj`.
 
-The tests run the program between a fake Coder (in memory) and a fake Claude Code (a real WebSocket
+The tests run the program between a fake Semi Coder (in memory) and a fake Claude Code (a real WebSocket
 client that finds the server through the lock file). They need nothing installed beyond the .NET SDK.
 Run them before every release.
 

@@ -234,7 +234,7 @@ public sealed partial class TestExplorer(
                         await RunItemAsync(item);
                         break;
                     case "tests.debug":
-                        await status("C#: debugging tests needs Coder's debugger (Run and Debug), coming with the debugger support.");
+                        await status("C#: debugging tests needs Semi Coder's debugger (Run and Debug), coming with the debugger support.");
                         break;
                     case "tests.goto":
                         await GoToAsync(item);

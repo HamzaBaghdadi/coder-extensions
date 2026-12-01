@@ -26,7 +26,7 @@ public sealed class LockFile(string folder, int port, int ownerPid, string token
         {
             ["pid"] = ownerPid,
             ["workspaceFolders"] = new JsonArray(workspaceFolders.Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()),
-            ["ideName"] = "Coder",
+            ["ideName"] = "Semi Coder",
             ["transport"] = "ws",
             ["runningInWindows"] = OperatingSystem.IsWindows(),
             ["authToken"] = token,
@@ -69,7 +69,7 @@ public sealed class LockFile(string folder, int port, int ownerPid, string token
             try
             {
                 if (JsonNode.Parse(File.ReadAllText(file)) is JsonObject lockFile
-                    && lockFile["ideName"]?.GetValue<string>() == "Coder"
+                    && lockFile["ideName"]?.GetValue<string>() is "Semi Coder" or "Coder" // "Coder": written before the rename
                     && lockFile["pid"]?.GetValue<int>() == ownerPid)
                 {
                     File.Delete(file);

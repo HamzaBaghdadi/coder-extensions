@@ -153,7 +153,7 @@ public abstract class AgentIntegrationTests
     {
         _hasChat = false;
         await RunAsync(Cli.AddSelectionCommand);
-        Assert.Contains("Coder 0.7.0", Request("window/showMessage")["text"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Contains("Semi Coder 0.7.0", Request("window/showMessage")["text"]!.GetValue<string>(), StringComparison.Ordinal);
     }
 
     [Fact]

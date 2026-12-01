@@ -221,7 +221,7 @@ public sealed class CodexAgent(JsonRpcPeer client, Func<string?> findCodex, Func
             {
                 await server.Rpc.RequestAsync("initialize", new JsonObject
                 {
-                    ["clientInfo"] = new JsonObject { ["name"] = "coder", ["title"] = "Coder", ["version"] = Version },
+                    ["clientInfo"] = new JsonObject { ["name"] = "coder", ["title"] = "Semi Coder", ["version"] = Version },
                     ["capabilities"] = null,
                 }, cancellationToken).WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
                 await server.Rpc.Notify("initialized", null);

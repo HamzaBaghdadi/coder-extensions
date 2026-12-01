@@ -34,7 +34,7 @@ public static class Program
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException or ObjectDisposedException)
             {
-                Log.Write($"Coder's connection broke: {exception.Message}");
+                Log.Write($"Semi Coder's connection broke: {exception.Message}");
             }
         });
 
@@ -104,7 +104,7 @@ public sealed class Integration(JsonRpcPeer coder, Func<string?>? findCodex = nu
                 }
                 catch (RpcException)
                 {
-                    await ShowAsync("Open the Codex tab first (Codex: Open); adding the selection to its chat needs Coder 0.7.0 or later.", cancellationToken);
+                    await ShowAsync("Open the Codex tab first (Codex: Open); adding the selection to its chat needs Semi Coder 0.7.0 or later.", cancellationToken);
                 }
 
                 break;
@@ -123,7 +123,7 @@ public sealed class Integration(JsonRpcPeer coder, Func<string?>? findCodex = nu
         }
         catch (RpcException exception)
         {
-            Log.Write($"Coder can't show the chat ({exception.Message}); opening the terminal instead.");
+            Log.Write($"Semi Coder can't show the chat ({exception.Message}); opening the terminal instead.");
             return false;
         }
     }
@@ -176,7 +176,7 @@ public sealed class Integration(JsonRpcPeer coder, Func<string?>? findCodex = nu
             var answer = await coder.RequestAsync("window/showMessageRequest", new JsonObject
             {
                 ["message"] = "Codex isn't installed. Install it now?",
-                ["detail"] = $"Coder will run \"{CodexCli.InstallCommand}\" in the Codex tab, then start Codex. You'll need a ChatGPT account or an OpenAI API key to sign in.",
+                ["detail"] = $"Semi Coder will run \"{CodexCli.InstallCommand}\" in the Codex tab, then start Codex. You'll need a ChatGPT account or an OpenAI API key to sign in.",
                 ["actions"] = new JsonArray(new JsonObject { ["title"] = InstallAction }, new JsonObject { ["title"] = "Not Now" }),
             }, cancellationToken);
             return answer?["title"]?.GetValue<string>() == InstallAction;

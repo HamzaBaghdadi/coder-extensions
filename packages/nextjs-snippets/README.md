@@ -52,6 +52,6 @@ Install **React Snippets** too for components and hooks (`rfc`, `us`, `ue`...).
 
 ## License
 
-Written for Coder. Licensed under the Apache License 2.0, like the rest of this repository. The logo on the icon
+Written for Semi Coder. Licensed under the Apache License 2.0, like the rest of this repository. The logo on the icon
 is from [Simple Icons](https://simpleicons.org) (CC0). Next.js is a trademark of Vercel, Inc.; this extension
 is not made or endorsed by Vercel.

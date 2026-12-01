@@ -215,7 +215,7 @@ public sealed class AcpAgentTests : IAsyncDisposable
             return new JsonObject { ["outcome"] = new JsonObject { ["outcome"] = "selected", ["optionId"] = "reject" } };
         };
         var rejected = await AskPermissionAsync(url, new JsonObject { ["tool_name"] = "Bash", ["input"] = new JsonObject { ["command"] = "rm -rf build" } });
-        Assert.Equal(("deny", "The user rejected this in Coder."), (rejected["behavior"]!.GetValue<string>(), rejected["message"]!.GetValue<string>()));
+        Assert.Equal(("deny", "The user rejected this in Semi Coder."), (rejected["behavior"]!.GetValue<string>(), rejected["message"]!.GetValue<string>()));
         var request = Assert.Single(asked)!;
         Assert.Equal("Run `rm -rf build`", request["toolCall"]!["title"]!.GetValue<string>());
         Assert.Equal(["allow_once", "allow_always", "reject_once"], request["options"]!.AsArray().Select(o => o!["kind"]!.GetValue<string>()));

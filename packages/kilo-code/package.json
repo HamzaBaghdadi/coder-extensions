@@ -1,9 +1,9 @@
 {
   "publisher": "coder",
   "name": "kilo-code",
-  "displayName": "Kilo Code for Coder",
-  "description": "Use the Kilo Code agent with Coder: chat with it in its own panel, or run it in a terminal. Hundreds of models through Kilo or your own provider; it reads your project, runs commands and edits files, and asks first.",
-  "version": "1.0.0",
+  "displayName": "Kilo Code for Semi Coder",
+  "description": "Use the Kilo Code agent with Semi Coder: chat with it in its own panel, or run it in a terminal. Hundreds of models through Kilo or your own provider; it reads your project, runs commands and edits files, and asks first.",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

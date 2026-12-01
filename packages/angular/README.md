@@ -1,6 +1,6 @@
-# Angular for Coder
+# Angular for Semi Coder
 
-Angular support for Coder, like VS Code's Angular Language Service extension:
+Angular support for Semi Coder, with the Angular Language Service:
 
 - **Templates understand your components.** In `.html` templates and inline `template:` strings: completions
   for component members, inputs, outputs, pipes and directives; errors as you type (unknown properties,
@@ -12,14 +12,14 @@ Angular support for Coder, like VS Code's Angular Language Service extension:
   `a-ngModel`, `a-routerLink`, `a-formGroup`…
 
 It works in Angular projects: an `angular.json` in the project, or `@angular/core` in its `package.json`.
-TypeScript itself keeps coming from Coder's TypeScript support; this adds what only Angular knows.
+TypeScript itself keeps coming from Semi Coder's TypeScript support; this adds what only Angular knows.
 
 ## Use it
 
-1. Install it from the Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it run: the Angular
+1. Install it from the Extensions view (`Ctrl+Shift+X`). Semi Coder asks whether to let it run: the Angular
    Language Service is a program (it runs with Node.js).
-2. Open an Angular project. The first time, Coder installs the language service with npm (about 50 MB, into
-   Coder's extensions folder, not your project); it then starts within seconds when you open a template.
+2. Open an Angular project. The first time, Semi Coder installs the language service with npm (about 50 MB, into
+   Semi Coder's extensions folder, not your project); it then starts within seconds when you open a template.
 
 Needs Node.js 20.19+ or 22.12+ (with npm) on your PATH. Your project's own TypeScript is used when it is
 installed (`npm install`); the language service's own copy is used otherwise.

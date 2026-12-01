@@ -1,6 +1,6 @@
-# GitHub Copilot for Coder
+# GitHub Copilot for Semi Coder
 
-Brings the [GitHub Copilot CLI](https://github.com/features/copilot/cli), GitHub's coding agent, into Coder:
+Brings the [GitHub Copilot CLI](https://github.com/features/copilot/cli), GitHub's coding agent, into Semi Coder:
 
 - **A chat panel**: the **GitHub Copilot** tab in the secondary side bar is a chat. Replies stream in as Markdown,
   with a card for each command Copilot runs and each file it changes.
@@ -17,8 +17,8 @@ Brings the [GitHub Copilot CLI](https://github.com/features/copilot/cli), GitHub
 
 ## Use it
 
-1. Install this extension from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it run: it
-   includes a small program that connects Coder and Copilot.
+1. Install this extension from Semi Coder's Extensions view (`Ctrl+Shift+X`). Semi Coder asks whether to let it run: it
+   includes a small program that connects Semi Coder and Copilot.
 2. **First time only:** Copilot needs its CLI and a GitHub account with access to Copilot.
    Run **GitHub Copilot: Sign In** (`Ctrl+Shift+P`). If the CLI isn't installed, choose **Install** (it runs
    `npm install -g @github/copilot`, so it needs [Node.js](https://nodejs.org)); then run **GitHub Copilot: Sign In**
@@ -27,10 +27,10 @@ Brings the [GitHub Copilot CLI](https://github.com/features/copilot/cli), GitHub
 3. Open the **GitHub Copilot** tab in the secondary side bar and type your message. If Copilot isn't signed in, the
    chat says so and how to sign in.
 
-The chat tab needs Coder 0.7.0 or later. In older versions, the tab is a terminal running `copilot`.
+The chat tab needs Semi Coder 0.7.0 or later. In older versions, the tab is a terminal running `copilot`.
 
 Under the hood, the extension's program runs `copilot --acp`: Copilot's own [Agent Client Protocol](https://agentclientprotocol.com)
-server, which Coder speaks. Your Copilot settings, sign-in, MCP servers and custom instructions apply as usual; this
+server, which Semi Coder speaks. Your Copilot settings, sign-in, MCP servers and custom instructions apply as usual; this
 extension never sees your credentials.
 
 | Command | |

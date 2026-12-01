@@ -1,9 +1,9 @@
 {
   "publisher": "coder",
   "name": "codex",
-  "displayName": "Codex for Coder",
-  "description": "Use OpenAI's Codex with Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first, with each change shown as a diff.",
-  "version": "1.0.0",
+  "displayName": "Codex for Semi Coder",
+  "description": "Use OpenAI's Codex with Semi Coder: chat with it in its own panel, or run it in a terminal. It reads your project, runs commands and edits files, and asks first, with each change shown as a diff.",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "repository": {

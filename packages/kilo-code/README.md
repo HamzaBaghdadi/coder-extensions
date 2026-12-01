@@ -1,6 +1,6 @@
-# Kilo Code for Coder
+# Kilo Code for Semi Coder
 
-Brings [Kilo Code](https://kilo.ai)'s coding agent, through the [Kilo CLI](https://kilo.ai/cli), into Coder:
+Brings [Kilo Code](https://kilo.ai)'s coding agent, through the [Kilo CLI](https://kilo.ai/cli), into Semi Coder:
 
 - **A chat panel**: the **Kilo Code** tab in the secondary side bar is a chat. Replies stream in as Markdown, with a card
   for each command Kilo runs and each file it changes.
@@ -17,18 +17,18 @@ Brings [Kilo Code](https://kilo.ai)'s coding agent, through the [Kilo CLI](https
 
 ## Use it
 
-1. Install this extension from Coder's Extensions view (`Ctrl+Shift+X`). Coder asks whether to let it run: it
-   includes a small program that connects Coder and Kilo.
+1. Install this extension from Semi Coder's Extensions view (`Ctrl+Shift+X`). Semi Coder asks whether to let it run: it
+   includes a small program that connects Semi Coder and Kilo.
 2. **First time only:** Kilo needs its CLI and a sign-in. Run **Kilo Code: Sign In** (`Ctrl+Shift+P`). If the CLI
    isn't installed, choose **Install** (it runs `npm install -g @kilocode/cli`, so it needs [Node.js](https://nodejs.org));
    then run **Kilo Code: Sign In** again (it runs `kilo auth login`) and sign in to Kilo, or add a provider's API key.
 3. Open the **Kilo Code** tab in the secondary side bar and type your message. Kilo Gateway models (`kilo/...`) need
    the Kilo sign-in: without it, the chat says so and how to sign in, or pick a model of a provider you connected.
 
-The chat tab needs Coder 0.7.0 or later. In older versions, the tab is a terminal running `kilo`.
+The chat tab needs Semi Coder 0.7.0 or later. In older versions, the tab is a terminal running `kilo`.
 
 Under the hood, the extension's program runs `kilo acp`: Kilo's own [Agent Client Protocol](https://agentclientprotocol.com)
-server, which Coder speaks. Your Kilo config, sign-ins, MCP servers and rules apply as usual. The extension reads
+server, which Semi Coder speaks. Your Kilo config, sign-ins, MCP servers and rules apply as usual. The extension reads
 only which providers Kilo is signed in to (the names in Kilo's `auth.json`), never the credentials.
 
 | Command | |
